@@ -1,0 +1,25 @@
+{
+  "name": "Work-Study Command Center",
+  "short_name": "Command Center",
+  "description": "Cloud-synced work-study planner & research pipeline tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF7F6",
+  "theme_color": "#37000F",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
