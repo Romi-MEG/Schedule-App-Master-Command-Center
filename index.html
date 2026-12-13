@@ -524,6 +524,22 @@
     .block-item.st-Done { opacity: 0.72; }
     .block-item.st-Done .blk-title { text-decoration: line-through; }
     .block-item.st-Rolled { opacity: 0.52; border-style: dashed; }
+    .math-pill-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: 0.12s; border: 1px solid transparent;
+    }
+    .math-pill-btn.is-done {
+      background: var(--green-bg); color: var(--green-txt); border-color: #86EFAC;
+      text-decoration: line-through; opacity: 0.88;
+    }
+    .math-pill-btn.is-todo {
+      background: var(--white); color: var(--navy); border-color: var(--blk-math-bd);
+    }
+    .math-pill-btn:hover { filter: brightness(0.94); transform: translateY(-0.5px); }
+    .fin-chk { width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer; }
+    .fin-row-done td { opacity: 0.68; }
+    .fin-row-done input[data-action="fin-title"] { text-decoration: line-through; }
 
     /* Ripple Banner */
     .ripple-strip {
@@ -536,8 +552,46 @@
     /* Docked Session Runner & FAB */
     .session-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--navy); color: var(--white); border-top: 2px solid var(--med-teal);
-      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.25); padding: 10px 16px;
+      background: var(--navy); color: var(--white); border-top: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.25); padding: 11px 16px 10px 16px;
+    }
+    .sr-progress-track {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: rgba(255,255,255,0.14); overflow: hidden; pointer-events: none;
+    }
+    .sr-progress-fill {
+      height: 100%; width: 0%; background: #34D399;
+      transition: width 0.8s linear, background-color 0.5s ease;
+    }
+    .sr-progress-fill.is-landing { background: #FBBF24; }
+    .sr-clock-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 800;
+      background: rgba(255,255,255,0.1); color: #FFF; padding: 5px 11px;
+      border-radius: 9px; border: 1px solid rgba(255,255,255,0.22); cursor: pointer;
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .sr-clock-btn:hover { background: rgba(255,255,255,0.18); }
+    .sr-clock-btn.is-zen { font-family: inherit; font-size: 12.5px; letter-spacing: 0.01em; }
+    .sr-clock-btn.is-landing { border-color: rgba(251,191,36,0.7); background: rgba(251,191,36,0.18); }
+    .sr-clock-btn.is-ended { border-color: rgba(52,211,153,0.8); background: rgba(16,185,129,0.25); }
+    .sr-flow-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34D399; display: inline-block; flex-shrink: 0;
+    }
+    .sr-flow-dot.is-running { animation: srCalmPulse 4s ease-in-out infinite; }
+    .sr-flow-dot.is-paused { background: #94A3B8; animation: none; }
+    .sr-flow-dot.is-landing { background: #FBBF24; }
+    @keyframes srCalmPulse {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .sr-cue-banner {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 62;
+      max-width: min(520px, calc(100vw - 24px));
+      background: var(--white); color: var(--navy); border: 1.5px solid var(--med-teal);
+      border-left: 5px solid #D97706; border-radius: 12px; padding: 11px 14px;
+      box-shadow: var(--shadow-lg); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 12.5px;
     }
     .fab {
       position: fixed; bottom: 20px; right: 20px; z-index: 35;
@@ -643,8 +697,9 @@
       .fab kbd { display: none; }
       .session-bar {
         bottom: calc(58px + env(safe-area-inset-bottom));
-        padding: 8px 12px;
+        padding: 9px 10px 8px 10px;
       }
+      .sr-presets-wrap, #sr-notes { display: none !important; }
       .mobile-nav {
         display: grid; grid-template-columns: repeat(5, 1fr);
         position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
@@ -787,29 +842,37 @@
 
   <!-- DOCKED LIVE SESSION RUNNER BAR -->
   <div id="session-bar" class="session-bar hidden no-print">
+    <div class="sr-progress-track"><div id="sr-progress-fill" class="sr-progress-fill"></div></div>
     <div class="container flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2" style="min-width:0;">
+      <div class="flex items-center gap-2" style="min-width:0;flex:1 1 200px;">
         <span id="sr-bucket" class="pill p-tech" style="font-size:10px;">MATH</span>
         <div style="min-width:0;">
           <div id="sr-title" class="truncate" style="font-weight:800;font-size:13px;">Focused Session</div>
-          <div id="sr-sub" style="font-size:11px;color:#CBD5E1;">Logs straight to Weekly 16.75h Cap</div>
+          <div id="sr-sub" class="truncate" style="font-size:11px;color:#CBD5E1;">Logs straight to Weekly 16.75h Cap</div>
         </div>
       </div>
       <div class="flex-wrap items-center gap-2">
-        <div id="sr-clock" style="font-family:ui-monospace,Consolas,monospace;font-size:18px;font-weight:800;background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);">45:00</div>
-        <div class="flex gap-1">
-          <button type="button" data-action="sr-preset" data-mins="25" class="btn btn-xs" style="background:#334155;color:#FFF;">25m</button>
-          <button type="button" data-action="sr-preset" data-mins="45" class="btn btn-xs" style="background:#334155;color:#FFF;">45m</button>
-          <button type="button" data-action="sr-preset" data-mins="60" class="btn btn-xs" style="background:#334155;color:#FFF;">60m</button>
-          <button type="button" data-action="sr-preset" data-mins="90" class="btn btn-xs" style="background:#334155;color:#FFF;">90m</button>
+        <button type="button" id="sr-clock" data-action="sr-cycle-display" class="sr-clock-btn is-zen" title="Click to cycle: Zen (hidden) → Coarse (~min) → Exact (MM:SS)">
+          <span id="sr-flow-dot" class="sr-flow-dot is-running"></span>
+          <span id="sr-clock-txt">In Flow</span>
+        </button>
+        <div class="flex gap-1 sr-presets-wrap">
+          <button type="button" data-action="sr-preset" data-mins="25" class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;">25m</button>
+          <button type="button" data-action="sr-preset" data-mins="45" class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;">45m</button>
+          <button type="button" data-action="sr-preset" data-mins="60" class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;">60m</button>
+          <button type="button" data-action="sr-preset" data-mins="90" class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;">90m</button>
         </div>
-        <input type="text" id="sr-notes" data-action="sr-notes" placeholder="Quick note..." class="input" style="background:#1E293B;color:#FFF;border-color:#475569;width:165px;" />
+        <button type="button" id="sr-cues-btn" data-action="sr-open-settings" class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;" title="Flow Display &amp; Gentle Cues">⚙ Cues</button>
+        <input type="text" id="sr-notes" data-action="sr-notes" placeholder="Quick note..." class="input" style="background:rgba(0,0,0,0.28);color:#FFF;border-color:rgba(255,255,255,0.22);width:155px;" />
         <button type="button" data-action="sr-toggle" id="sr-toggle-btn" class="btn btn-amber">Pause</button>
         <button type="button" data-action="sr-complete" class="btn btn-green">✓ Complete &amp; Log</button>
-        <button type="button" data-action="sr-discard" class="btn btn-xs" style="background:#475569;color:#FFF;">✕</button>
+        <button type="button" data-action="sr-discard" class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;" title="Discard session">✕</button>
       </div>
     </div>
   </div>
+
+  <!-- NON-BLOCKING LANDING CUE BANNER (AUTO-FADES, ZERO FOCUS INTERRUPTION) -->
+  <div id="sr-cue-banner" class="sr-cue-banner hidden no-print" role="status" aria-live="polite"></div>
 
   <!-- FLOATING + QUICK CAPTURE BUTTON -->
   <button type="button" data-action="open-capture" id="fab-capture" class="fab no-print" title="Quick Capture (Press N)">
@@ -960,10 +1023,11 @@
         <button type="button" data-action="close-modal" data-modal="mobile-more-modal" class="btn btn-soft btn-xs">✕</button>
       </div>
       <div class="grid grid-2" style="gap:8px;">
-        <button type="button" data-action="mobile-go-tab" data-tab="math" class="btn btn-soft btn-lg">5. Math Marathon</button>
-        <button type="button" data-action="mobile-go-tab" data-tab="zoomout" class="btn btn-soft btn-lg">6. Zoom-Out</button>
-        <button type="button" data-action="mobile-go-tab" data-tab="semb" class="btn btn-soft btn-lg">7. Semester B</button>
-        <button type="button" data-action="mobile-go-tab" data-tab="reset" class="btn btn-soft btn-lg">8. Saturday Reset</button>
+        <button type="button" data-action="mobile-go-tab" data-tab="finland" class="btn btn-soft btn-lg">4. Finland Project</button>
+        <button type="button" data-action="mobile-go-tab" data-tab="math" class="btn btn-soft btn-lg">6. Math Marathon</button>
+        <button type="button" data-action="mobile-go-tab" data-tab="zoomout" class="btn btn-soft btn-lg">7. Zoom-Out</button>
+        <button type="button" data-action="mobile-go-tab" data-tab="semb" class="btn btn-soft btn-lg">8. Semester B</button>
+        <button type="button" data-action="mobile-go-tab" data-tab="reset" class="btn btn-soft btn-lg" style="grid-column:span 2;">9. Saturday Reset</button>
       </div>
       <div style="border-top:1px solid var(--border-soft);padding-top:10px;" class="stack-sm">
         <div class="flex items-center justify-between gap-2">
@@ -976,6 +1040,35 @@
         <button type="button" data-action="mobile-open-briefing" class="btn btn-amber w-full">Open Morning Briefing</button>
         <button type="button" data-action="mobile-open-cloud" class="btn btn-teal w-full">Cloud Sync, UID &amp; JSON Backup</button>
         <button type="button" data-action="mobile-open-reset" class="btn btn-red w-full">Reset Workspace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOCUS TIMER FLOW & CUES SETTINGS MODAL -->
+  <div id="timer-settings-modal" class="modal-bg hidden no-print">
+    <div id="timer-settings-card" class="modal-card" style="max-width:500px;"></div>
+  </div>
+
+  <!-- CALM SESSION COMPLETE MODAL -->
+  <div id="timer-end-modal" class="modal-bg hidden no-print">
+    <div id="timer-end-card" class="modal-card" style="max-width:480px;"></div>
+  </div>
+
+  <!-- SKIPPED PIPELINE STEP MODAL -->
+  <div id="pipe-skip-modal" class="modal-bg hidden no-print">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="ps-title" class="card-title" style="font-size:15px;">Skipped Processing Step(s)</h3>
+          <p id="ps-sub" class="card-sub">Confirm how to update earlier unchecked steps</p>
+        </div>
+        <button type="button" data-action="pipe-skip-cancel" class="btn btn-soft btn-xs">✕</button>
+      </div>
+      <div id="ps-body" style="font-size:12.5px;color:var(--text);line-height:1.55;"></div>
+      <div class="stack-sm" style="margin-top:2px;">
+        <button type="button" id="ps-btn-fill" data-action="pipe-skip-fill" class="btn btn-navy btn-lg w-full">✓ Auto-Check Skipped Steps + Pressed Step</button>
+        <button type="button" id="ps-btn-only" data-action="pipe-skip-only" class="btn btn-white btn-lg w-full">Check Only Pressed Step (Leave Skipped Unmarked)</button>
+        <button type="button" data-action="pipe-skip-cancel" class="btn btn-soft btn-xs" style="align-self:flex-end;">Cancel</button>
       </div>
     </div>
   </div>
@@ -1045,12 +1138,14 @@ const TABS = [
   ['now', '1. Right Now'],
   ['dashboard', '2. Dashboard'],
   ['zoomin', '3. Weekly Zoom-In'],
-  ['pipeline', '4. Thesis Pipeline'],
-  ['math', '5. Math Marathon'],
-  ['zoomout', '6. Zoom-Out'],
-  ['semb', '7. Semester B'],
-  ['reset', '8. Saturday Reset']
+  ['finland', '4. Finland Project'],
+  ['pipeline', '5. Thesis Pipeline'],
+  ['math', '6. Math Marathon'],
+  ['zoomout', '7. Zoom-Out'],
+  ['semb', '8. Semester B'],
+  ['reset', '9. Saturday Reset']
 ];
+const FINLAND_SECTIONS = ['Analysis', 'Tables & Figs', 'Results', 'Methods', 'Intro', 'Discussion', 'Submission'];
 const subTabs = { dashboard: 'overview', pipeline: 'data', zoomout: 'units' };
 const THEMES = {
   bordeaux: {
@@ -1111,9 +1206,10 @@ let activeTab = 'now';
 let captureTab = 'popup';
 let a5WeekIdx = 1;
 let clockPrev = { on: false, day: new Date().getDay(), hour: new Date().getHours() };
-const filters = { pipe: { batch: 'All', stage: 'All', q: '' }, fig: { kind: 'All', status: 'All' }, math: { phase: 'All', status: 'All', q: '' }, ms: { type: 'All', status: 'All' } };
+const filters = { pipe: { batch: 'All', stage: 'All', q: '' }, fig: { kind: 'All', status: 'All' }, math: { phase: 'All', status: 'All', q: '' }, ms: { type: 'All', status: 'All' }, fin: { section: 'All', status: 'All', q: '' } };
 let resetSec = 1200, resetRun = false, resetInt = null, sessInt = null;
 let relay = { on: false, mode: 'friday', q: [], i: 0, sec: 0, int: null };
+let pendingPipeSkip = null;
 let addBlockDayKey = null; // e.g., "1-0" (weekIdx-dayIdx)
 let mobileZoomDayIdx = new Date().getDay();
 
@@ -1203,6 +1299,238 @@ function defaultThesis() {
 
 function defaultMath() { return []; }
 
+function defaultFinlandTasks() { return []; }
+
+function cleanFinlandTitle(str) {
+  return String(str || '').replace(/^finland\s*[:\-–—]\s*/i, '').trim();
+}
+
+function inferFinlandSection(title) {
+  const s = String(title || '').toLowerCase();
+  if (/inferential|model|stat|analys|explor|correl/.test(s)) return 'Analysis';
+  if (/table|fig|plot|visual|chart/.test(s)) return 'Tables & Figs';
+  if (/method|particip|apparatus|procedur|design|preproc/.test(s)) return 'Methods';
+  if (/intro|lit|background|hypothes/.test(s)) return 'Intro';
+  if (/discuss|limit|implic|conclu/.test(s)) return 'Discussion';
+  if (/submi|polish|ref|format|cover|abstract|final/.test(s)) return 'Submission';
+  return 'Results';
+}
+
+function bootstrapFinlandTasksFromZoomIn(zoomInDays) {
+  const tasks = [];
+  const seen = new Set();
+  const generic = /^(peak clarity writing|writing \/ thesis peak clarity|finland \/ thesis peak clarity|finland manuscript peak clarity)$/i;
+  (zoomInDays || []).forEach(w => {
+    const rawTitle = cleanFinlandTitle(w && w.finland);
+    if (!rawTitle || generic.test(rawTitle)) return;
+    const key = rawTitle.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const wBlocks = (w.days || []).flatMap(d => (d.blocks || []).filter(b => b.cat === 'Writing' && b.status !== 'Rolled').map(b => ({ b, date: d.date })));
+    const totHrs = wBlocks.reduce((acc, x) => acc + Number(x.b.hours || 0), 0);
+    const doneBlocks = wBlocks.filter(x => x.b.status === 'Done');
+    let status = 'Not Started';
+    let completedDate = null;
+    if (w.status === 'Complete' || (wBlocks.length > 0 && doneBlocks.length === wBlocks.length)) {
+      status = 'Done';
+      completedDate = doneBlocks.length ? doneBlocks[doneBlocks.length - 1].date : (w.days && w.days[5] ? w.days[5].date : null);
+    } else if (w.status === 'In Progress' || doneBlocks.length > 0) {
+      status = 'In Progress';
+    }
+    tasks.push({
+      id: 'FIN' + pad2(tasks.length + 1),
+      section: inferFinlandSection(rawTitle),
+      title: rawTitle,
+      hours: Math.max(0.5, Number((totHrs || 4).toFixed(2))),
+      status,
+      completedDate: isISO(completedDate) ? completedDate : null,
+      notes: ''
+    });
+  });
+  return tasks;
+}
+
+function isFinlandWritingBlock(b, dayDate) {
+  if (!b || b.cat !== 'Writing' || b.status === 'Rolled') return false;
+  if (b.finlandLocked) return false;
+  if (b.finlandManaged || b.finlandTaskId) return true;
+  if (/^finland/i.test(String(b.title || ''))) return true;
+  if (/thesis|dissertation|chapter/i.test(String(b.title || ''))) return false;
+  return !dayDate || dayDate <= '2027-02-28';
+}
+
+function syncFinlandWritingSchedule(activeIdx) {
+  const tasks = Array.isArray(state.finlandTasks) ? state.finlandTasks : [];
+  const loggedByTask = {};
+  const doneDatesByTask = {};
+
+  (state.zoomInDays || []).forEach(w => {
+    (w.days || []).forEach(d => {
+      (d.blocks || []).forEach(b => {
+        if (b.cat === 'Writing' && b.status === 'Done' && b.finlandTaskId) {
+          loggedByTask[b.finlandTaskId] = Number(((loggedByTask[b.finlandTaskId] || 0) + Number(b.hours || 0)).toFixed(2));
+          if (!doneDatesByTask[b.finlandTaskId]) doneDatesByTask[b.finlandTaskId] = [];
+          doneDatesByTask[b.finlandTaskId].push(d.date);
+        }
+      });
+    });
+  });
+
+  const queue = [];
+  tasks.forEach(t => {
+    t._loggedHrs = Number(loggedByTask[t.id] || 0);
+    t._doneDates = doneDatesByTask[t.id] || [];
+    t._scheduledSlots = [];
+    if (t.status !== 'Done') {
+      const rem = Math.max(0.5, Number((Number(t.hours || 2) - t._loggedHrs).toFixed(2)));
+      t._remainingHrs = rem;
+      queue.push({ task: t, remaining: rem, slots: [] });
+    } else {
+      t._remainingHrs = 0;
+    }
+  });
+
+  if (!tasks.length) {
+    derived.finlandProjectedDate = '—';
+    derived.finlandRemainingHrs = 0;
+    return;
+  }
+
+  let qIdx = 0;
+  let lastFinDate = queue.length === 0 ? 'Complete!' : null;
+
+  if (state.finlandAutoSync !== false) {
+    const startW = Math.max(0, activeIdx || 0);
+    for (let wIdx = startW; wIdx < state.zoomInDays.length; wIdx++) {
+      const wk = state.zoomInDays[wIdx];
+      const wkTaskTitles = [];
+      (wk.days || []).forEach(d => {
+        if (d.inactive) return;
+        (d.blocks || []).forEach(b => {
+          if (b.status !== 'Planned' || !isFinlandWritingBlock(b, d.date)) return;
+          if (qIdx < queue.length) {
+            const cur = queue[qIdx];
+            const blkHrs = Math.max(0.25, Number(b.hours || 2));
+            b.finlandManaged = true;
+            b.finlandTaskId = cur.task.id;
+            const slotObj = { wk: wk.wk, wkIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, block: b, hours: blkHrs };
+            cur.slots.push(slotObj);
+            cur.task._scheduledSlots.push({ wk: wk.wk, wkIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, hours: blkHrs });
+            if (!wkTaskTitles.includes(cur.task.title)) wkTaskTitles.push(cur.task.title);
+            cur.remaining = Number((cur.remaining - blkHrs).toFixed(2));
+            lastFinDate = d.date;
+            if (cur.remaining <= 0.01) qIdx++;
+          } else {
+            b.finlandManaged = true;
+            b.finlandTaskId = null;
+            b.title = 'Writing Buffer / Thesis Prep (Finland Done!)';
+          }
+        });
+      });
+      if (wkTaskTitles.length) {
+        wk.finland = 'Finland: ' + wkTaskTitles.join(' → ');
+      } else if (qIdx >= queue.length && (wk.days || []).some(d => (d.blocks || []).some(b => b.cat === 'Writing' && b.status === 'Planned' && b.finlandManaged))) {
+        wk.finland = 'Finland Complete — Thesis / Writing Buffer';
+      }
+    }
+
+    queue.forEach(item => {
+      const clean = cleanFinlandTitle(item.task.title);
+      const n = item.slots.length;
+      item.slots.forEach((sl, idx) => {
+        sl.block.title = n > 1 ? `Finland: ${clean} (${idx + 1}/${n})` : `Finland: ${clean}`;
+      });
+    });
+  } else {
+    (state.zoomInDays || []).forEach((wk, wIdx) => {
+      (wk.days || []).forEach(d => {
+        (d.blocks || []).forEach(b => {
+          if (b.cat === 'Writing' && b.status === 'Planned' && b.finlandTaskId) {
+            const t = tasks.find(x => x.id === b.finlandTaskId);
+            if (t) {
+              t._scheduledSlots.push({ wk: wk.wk, wkIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, hours: Number(b.hours || 2) });
+              lastFinDate = d.date;
+            }
+          }
+        });
+      });
+    });
+  }
+
+  const totalRemHrs = Number(queue.reduce((s, item) => s + Number(item.task._remainingHrs || 0), 0).toFixed(2));
+  const unscheduledHrs = Number(queue.reduce((s, item) => s + Math.max(0, item.remaining), 0).toFixed(2));
+  derived.finlandRemainingHrs = totalRemHrs;
+  if (totalRemHrs <= 0) {
+    derived.finlandProjectedDate = 'Complete!';
+  } else if (unscheduledHrs > 0.01 && state.zoomInDays.length) {
+    const lastWkEnd = addDaysISO(state.zoomInDays[state.zoomInDays.length - 1].startDate, 6);
+    derived.finlandProjectedDate = addDaysISO(lastWkEnd, Math.ceil((unscheduledHrs / 4) * 7));
+  } else {
+    derived.finlandProjectedDate = lastFinDate || '—';
+  }
+}
+
+function finlandMetrics() {
+  const tasks = state.finlandTasks || [];
+  const total = tasks.length;
+  const done = tasks.filter(t => t.status === 'Done').length;
+  const inProg = tasks.filter(t => t.status === 'In Progress').length;
+  const totalHrs = Number(tasks.reduce((s, t) => s + Number(t.hours || 0), 0).toFixed(2));
+  const doneHrs = Number(tasks.reduce((s, t) => s + (t.status === 'Done' ? Number(t.hours || 0) : Math.min(Number(t.hours || 0), Number(t._loggedHrs || 0))), 0).toFixed(2));
+  const remHrs = Math.max(0, Number((totalHrs - doneHrs).toFixed(2)));
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const hrsPct = totalHrs ? Math.round((doneHrs / totalHrs) * 100) : 0;
+  const nextTask = tasks.find(t => t.status === 'In Progress') || tasks.find(t => t.status !== 'Done') || null;
+  return { total, done, inProg, totalHrs, doneHrs, remHrs, pct, hrsPct, nextTask };
+}
+
+function syncMathBlockForDate(dateISO) {
+  if (!isISO(dateISO)) return;
+  for (const w of state.zoomInDays) {
+    const d = (w.days || []).find(x => x.date === dateISO);
+    if (!d) continue;
+    const doneCount = (state.mathUnits || []).filter(u => u.status === 'Done' && u.completedDate === dateISO).length + Number(d.mathDoneLegacy || 0);
+    const mBlk = (d.blocks || []).find(b => b.cat === 'Math' && b.status !== 'Rolled');
+    if (mBlk && d.mathPlanned > 0) {
+      if (doneCount >= d.mathPlanned && mBlk.status !== 'Done') mBlk.status = 'Done';
+      else if (doneCount < d.mathPlanned && mBlk.status === 'Done') mBlk.status = 'Planned';
+    }
+    break;
+  }
+}
+
+function setFinlandTaskStatus(task, newStatus, dateISO) {
+  if (!task) return;
+  const prevStatus = task.status;
+  task.status = newStatus;
+  const stampDate = isISO(dateISO) ? dateISO : todayISO();
+  if (newStatus === 'Done') {
+    task.completedDate = task.completedDate || stampDate;
+    for (const w of state.zoomInDays) {
+      const d = (w.days || []).find(x => x.date === stampDate);
+      if (!d) continue;
+      const blk = (d.blocks || []).find(b => b.cat === 'Writing' && b.status === 'Planned' && b.finlandTaskId === task.id);
+      if (blk) {
+        blk.status = 'Done';
+        blk.title = 'Finland: ' + cleanFinlandTitle(task.title);
+      }
+      break;
+    }
+  } else {
+    const oldDate = task.completedDate;
+    task.completedDate = null;
+    if (prevStatus === 'Done' && newStatus === 'Not Started' && isISO(oldDate)) {
+      for (const w of state.zoomInDays) {
+        const d = (w.days || []).find(x => x.date === oldDate);
+        if (!d) continue;
+        const blk = (d.blocks || []).find(b => b.cat === 'Writing' && b.status === 'Done' && b.finlandTaskId === task.id);
+        if (blk) blk.status = 'Planned';
+        break;
+      }
+    }
+  }
+}
+
 function buildZoomInWeek(wkNum, sunISO, cfg = {}) {
   const exps = cfg.exps || [0, 0, 0, 0, 0, 0, 0];
   const shifts = cfg.shifts || [false, false, false, false, false, false, false];
@@ -1266,6 +1594,8 @@ function createDefaultState() {
     _lastModified: '1970-01-01T00:00:00.000Z',
     _isBlankShell: true,
     _durationScaleVersion: 1.5,
+    _mathDateVersion: 2,
+    finlandAutoSync: true,
     track: 'A',
     theme: 'bordeaux',
     layoutMode: 'full',
@@ -1276,6 +1606,7 @@ function createDefaultState() {
     rippleHistory: [],
     weeklyHours: { math: 0, writing: 0, data: 0, surge: 0 },
     morningBriefing: { enabled: true, time: '09:00', desktopNotify: false, lastShownDate: null, snoozedUntil: null },
+    timerPrefs: { display: 'zen', warnMode: 'auto', sound: true, popup: true, desktopNotify: true },
     blueprintSwitches: { semMode: 'A', thuRecoverySlide: false, monLabLoad: 1, decompressionMode: false, popUpSwap: null },
     big3Anchors: [
       { id: 'a1', category: 'Math', text: 'Weekly Math Anchor', done: false },
@@ -1294,6 +1625,7 @@ function createDefaultState() {
     semBDeliverables: [],
     semBAudio: [],
     mathUnits: defaultMath(),
+    finlandTasks: defaultFinlandTasks(),
     milestones: [],
     units: [],
     popups: [],
@@ -1319,6 +1651,16 @@ function normalizeState(raw) {
     surge: Number(wh.surge) || 0
   };
   m.morningBriefing = Object.assign({}, def.morningBriefing, m.morningBriefing || {});
+  m.timerPrefs = Object.assign({}, def.timerPrefs, raw.timerPrefs || {});
+  if (!['zen', 'coarse', 'exact'].includes(m.timerPrefs.display)) m.timerPrefs.display = 'zen';
+  if (!['auto', '15', '10', '5', 'off'].includes(String(m.timerPrefs.warnMode))) m.timerPrefs.warnMode = 'auto';
+  if (m.activeSession && typeof m.activeSession === 'object') {
+    m.activeSession.dur = Math.max(60, Number(m.activeSession.dur || 2700));
+    m.activeSession.rem = Math.max(0, Number(m.activeSession.rem != null ? m.activeSession.rem : m.activeSession.dur));
+    if (m.activeSession.run && !m.activeSession.endAt) {
+      m.activeSession.endAt = Date.now() + m.activeSession.rem * 1000;
+    }
+  }
   m.blueprintSwitches = Object.assign({}, def.blueprintSwitches, raw.blueprintSwitches || {});
   m.harvestNotes = Object.assign({}, def.harvestNotes, raw.harvestNotes || {});
   if (!Array.isArray(m.harvestNotes.methods)) m.harvestNotes.methods = [];
@@ -1365,6 +1707,7 @@ function normalizeState(raw) {
         dataProcessed: Math.max(0, Number(d && d.dataProcessed) || 0),
         mathPlanned: Math.max(0, Number(d && d.mathPlanned) || 0),
         mathDone: Math.max(0, Number(d && d.mathDone) || 0),
+        mathDoneLegacy: Math.max(0, Number(d && d.mathDoneLegacy) || 0),
         mathMissed: Math.max(0, Number(d && d.mathMissed) || 0),
         blocks: Array.isArray(d && d.blocks) ? d.blocks.filter(b => b && typeof b === 'object').map(b => ({
           id: b.id || uid(),
@@ -1372,7 +1715,10 @@ function normalizeState(raw) {
           title: typeof b.title === 'string' ? b.title : 'Focus Block',
           cat: b.cat || 'Writing',
           hours: Math.max(0.25, Number(b.hours) || 1),
-          status: b.status || 'Planned'
+          status: b.status || 'Planned',
+          ...(b.finlandManaged ? { finlandManaged: true } : {}),
+          ...(b.finlandTaskId ? { finlandTaskId: b.finlandTaskId } : {}),
+          ...(b.finlandLocked ? { finlandLocked: true } : {})
         })) : []
       }))
     }));
@@ -1436,6 +1782,44 @@ function normalizeState(raw) {
     }));
     m._durationScaleVersion = 1.5;
   }
+
+  // Sanitize mathUnits with completedDate anchoring
+  m.mathUnits = (Array.isArray(m.mathUnits) ? m.mathUnits : []).filter(u => u && typeof u === 'object').map(u => ({
+    ...u,
+    status: u.status || 'Not Started',
+    completedDate: u.status === 'Done' && isISO(u.completedDate) ? u.completedDate : null,
+    notes: u.notes || ''
+  }));
+  // One-time v10 -> v11 migration: preserve any legacy manual mathDone counts
+  if (raw._mathDateVersion !== 2) {
+    const datedDates = new Set(m.mathUnits.map(u => u.completedDate).filter(Boolean));
+    m.zoomInDays.forEach(w => (w.days || []).forEach(d => {
+      if ((d.mathDone || 0) > 0 && !datedDates.has(d.date) && !(d.mathDoneLegacy > 0)) {
+        d.mathDoneLegacy = Number(d.mathDone) || 0;
+      }
+    }));
+    m._mathDateVersion = 2;
+  }
+
+  // Sanitize or bootstrap Finland Project checklist
+  m.finlandAutoSync = raw.finlandAutoSync !== false;
+  if (Array.isArray(raw.finlandTasks) && raw.finlandTasks.length) {
+    m.finlandTasks = raw.finlandTasks.filter(t => t && typeof t === 'object').map((t, idx) => ({
+      id: t.id || ('FIN' + pad2(idx + 1)),
+      section: t.section || inferFinlandSection(t.title),
+      title: typeof t.title === 'string' && t.title.trim() ? t.title.trim() : ('Task ' + (idx + 1)),
+      hours: Math.max(0.5, Number(t.hours) || 2),
+      status: ['Not Started', 'In Progress', 'Done'].includes(t.status) ? t.status : 'Not Started',
+      completedDate: t.status === 'Done' && isISO(t.completedDate) ? t.completedDate : null,
+      notes: t.notes || ''
+    }));
+  } else if (!m._isBlankShell) {
+    const seeded = bootstrapFinlandTasksFromZoomIn(m.zoomInDays);
+    m.finlandTasks = seeded.length ? seeded : def.finlandTasks;
+  } else {
+    m.finlandTasks = [];
+  }
+
   return m;
 }
 let state = createDefaultState();
@@ -1451,15 +1835,24 @@ let derived = {
   mathPaceNeeded: 0,
   mathPacePlanned: 0,
   mathForecastStatus: 'On Track',
-  activeWeekCap: WEEKLY_CAP_HRS
+  activeWeekCap: WEEKLY_CAP_HRS,
+  finlandProjectedDate: '—',
+  finlandRemainingHrs: 0
 };
 
 function recalculateBottomUp(rippleText, skipSyncFirewalls) {
   const cap = state.blueprintSwitches.decompressionMode ? DECOMP_CAP_HRS : WEEKLY_CAP_HRS;
   derived.activeWeekCap = cap;
 
-  // 1. Gather unfinished Math Units in order
+  // 1. Gather unfinished Math Units & date-anchored Done Math Units in order
   const unfinishedMath = state.mathUnits.filter(u => u.status !== 'Done');
+  const doneMathByDate = {};
+  (state.mathUnits || []).forEach(u => {
+    if (u && u.status === 'Done' && isISO(u.completedDate)) {
+      if (!doneMathByDate[u.completedDate]) doneMathByDate[u.completedDate] = [];
+      doneMathByDate[u.completedDate].push(u);
+    }
+  });
   const mathPhases = [...new Set((state.mathUnits || []).map(u => u && u.phase).filter(Boolean))];
   const p1Name = mathPhases[0] || '';
   const p4Name = mathPhases.length >= 4 ? mathPhases[3] : '';
@@ -1473,6 +1866,7 @@ function recalculateBottomUp(rippleText, skipSyncFirewalls) {
   let preMarchFinishDate = preMarchUnfinished.length === 0 ? 'Complete!' : null;
 
   const activeIdx = Math.max(0, Math.min(state.selectedZoomWeekIdx, state.zoomInDays.length - 1));
+  syncFinlandWritingSchedule(activeIdx);
   let plannedMathSum = 0, plannedMathWks = 0;
 
   derived.weeks = state.zoomInDays.map((wk, wIdx) => {
@@ -1490,13 +1884,17 @@ function recalculateBottomUp(rippleText, skipSyncFirewalls) {
       newRuns += Number(d.exps || 0);
       fullyDone += Number(d.dataProcessed || 0);
       plannedMath += Number(d.mathPlanned || 0);
-      doneMath += Number(d.mathDone || 0);
       missedMath += Number(d.mathMissed || 0);
 
-      // Assign upcoming unfinished Math lessons from active week onward
+      // Pass 1: Anchor lessons completed on this exact calendar date
+      d._doneMath = doneMathByDate[d.date] || [];
+      d.mathDone = d._doneMath.length + Number(d.mathDoneLegacy || 0);
+      doneMath += d.mathDone;
+
+      // Pass 2: Assign ONLY remaining open slots from unfinished Math queue
       d._assignedMath = [];
       if (wIdx >= activeIdx && !d.inactive) {
-        const netSlots = Math.max(0, Number(d.mathPlanned || 0) - Number(d.mathDone || 0));
+        const netSlots = Math.max(0, Number(d.mathPlanned || 0) - d.mathDone);
         for (let k = 0; k < netSlots && mathCursor < unfinishedMath.length; k++) {
           const u = unfinishedMath[mathCursor++];
           d._assignedMath.push(u);
@@ -1552,7 +1950,7 @@ function recalculateBottomUp(rippleText, skipSyncFirewalls) {
     const friSlide = thuExps >= 4 || thuShift;
     const monLabs = Math.min(2, Number(wk.days[1]?.exps || 0));
 
-    const assignedAll = wk.days.flatMap(d => d._assignedMath || []);
+    const assignedAll = wk.days.flatMap(d => [...(d._doneMath || []), ...(d._assignedMath || [])]);
     const assignedRange = assignedAll.length
       ? (assignedAll.length === 1 ? assignedAll[0].id : `${assignedAll[0].id}–${assignedAll[assignedAll.length - 1].id}`)
       : (wIdx < activeIdx ? 'Past' : 'Cleared!');
@@ -1864,6 +2262,8 @@ function attachCloudListener(user) {
     updateSyncUI();
     preserveScroll(renderTab);
     renderSessionBar();
+    if (state.activeSession && state.activeSession.run) runSessTick();
+    else clearInterval(sessInt);
   }, err => {
     console.error('Firestore listener error:', err);
     if (err && err.code === 'permission-denied') {
@@ -1894,11 +2294,10 @@ window.addEventListener('offline', () => {
    ============================================================================ */
 const subjStage = s => {
   if (!s.raw) return 'Planned';
-  if (s.feat) return 'Done';
-  for (let i = PIPE_STEPS.length - 1; i >= 1; i--) {
-    if (s[PIPE_STEPS[i - 1].key]) return PIPE_STEPS[i].stage;
+  for (let i = 0; i < PIPE_STEPS.length; i++) {
+    if (!s[PIPE_STEPS[i].key]) return PIPE_STEPS[i].stage;
   }
-  return PIPE_STEPS[0].stage;
+  return 'Done';
 };
 const stagePill = st => {
   if (st === 'Done') return 'p-ok';
@@ -1988,8 +2387,307 @@ function getZoomDayForContext(dayIdx) {
 /* ============================================================================
    6. LIVE SESSION RUNNER & 9:00 AM MORNING BRIEFING
    ============================================================================ */
+let timerAudioCtx = null;
+let cueBannerTimer = null;
+
+function getTimerPrefs() {
+  if (!state.timerPrefs || typeof state.timerPrefs !== 'object') {
+    state.timerPrefs = { display: 'zen', warnMode: 'auto', sound: true, popup: true, desktopNotify: true };
+  }
+  return state.timerPrefs;
+}
+
+function primeTimerAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!timerAudioCtx) timerAudioCtx = new Ctx();
+    if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume().catch(() => {});
+    return timerAudioCtx;
+  } catch (e) { return null; }
+}
+
+function playTimerChime(kind) {
+  try {
+    const ctx = primeTimerAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.02;
+    const strike = (freq, startOffset, durSec, peakGain) => {
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const overGain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      over.type = 'triangle';
+      over.frequency.setValueAtTime(freq * 1.5, now + startOffset);
+      overGain.gain.setValueAtTime(0.18, now + startOffset);
+
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + durSec);
+
+      osc.connect(gain);
+      over.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now + startOffset);
+      over.start(now + startOffset);
+      osc.stop(now + startOffset + durSec + 0.05);
+      over.stop(now + startOffset + durSec + 0.05);
+    };
+    if (kind === 'warn') {
+      // Single warm low singing-bowl cue (gentle, non-jarring)
+      strike(432, 0, 1.9, 0.13);
+    } else {
+      // Soft ascending resolution triad (calm earned-shutoff cue)
+      strike(392.0, 0.00, 1.8, 0.13);
+      strike(493.88, 0.22, 1.9, 0.12);
+      strike(587.33, 0.44, 2.3, 0.14);
+    }
+  } catch (e) {}
+}
+
+function getWarnThresholdSec(durSec) {
+  const mode = String(getTimerPrefs().warnMode || 'auto');
+  if (mode === 'off') return 0;
+  let secs = 0;
+  if (mode === 'auto') {
+    if (durSec >= 90 * 60) secs = 15 * 60;
+    else if (durSec >= 45 * 60) secs = 10 * 60;
+    else if (durSec >= 20 * 60) secs = 5 * 60;
+    else secs = 0;
+  } else {
+    secs = Number(mode) * 60;
+  }
+  return durSec > secs + 60 ? secs : 0;
+}
+
+function getSessionRemaining(s) {
+  if (!s) return 0;
+  if (!s.run || !s.endAt) return Math.max(0, Math.round(Number(s.rem || 0)));
+  return Math.max(0, Math.ceil((Number(s.endAt) - Date.now()) / 1000));
+}
+
+function formatCoarseRemaining(sec) {
+  if (sec <= 0) return 'Done';
+  const mins = Math.ceil(sec / 60);
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return m ? `~${h}h ${m}m` : `~${h}h`;
+  }
+  return mins <= 1 ? '<1m left' : `~${mins}m`;
+}
+
+function showLandingCueBanner(title, minsLeft) {
+  const el = $('sr-cue-banner'); if (!el) return;
+  el.innerHTML = `
+    <div style="min-width:0;">
+      <div style="font-weight:800;color:var(--navy);">Gentle Landing Cue · ~${minsLeft} min remaining</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(title)} — start wrapping up to a clean stopping point.</div>
+    </div>
+    <button type="button" data-action="sr-dismiss-cue" class="btn btn-soft btn-xs">✕</button>`;
+  el.classList.remove('hidden');
+  clearTimeout(cueBannerTimer);
+  cueBannerTimer = setTimeout(() => { if ($('sr-cue-banner')) $('sr-cue-banner').classList.add('hidden'); }, 8500);
+}
+
+function sendTimerDesktopNotify(title, body, requireClick) {
+  if (!getTimerPrefs().desktopNotify) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification(title, { body, icon: ICON_URI, requireInteraction: Boolean(requireClick) });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (e) {}
+}
+
+function openTimerEndModal() {
+  const s = state.activeSession;
+  if (!s || !$('timer-end-modal') || !$('timer-end-card')) return;
+  const totalMins = Math.max(1, Math.round((Number(s.dur || 0) + Number(s.extendedSec || 0)) / 60));
+  $('timer-end-card').innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <span class="pill p-ok" style="margin-bottom:4px;">Session Complete · ${totalMins} min</span>
+        <h3 class="card-title" style="font-size:16px;">${esc(s.title)}</h3>
+        <p class="card-sub">Log your completed focus block, or extend gently if you're mid-thought.</p>
+      </div>
+      <button type="button" data-action="close-modal" data-modal="timer-end-modal" class="btn btn-soft btn-xs">✕</button>
+    </div>
+    <input type="text" id="sr-end-notes" data-action="sr-notes" value="${esc(s.notes || '')}" placeholder="Optional quick reflection or next stopping point..." class="input w-full" />
+    <div class="stack-sm">
+      <button type="button" data-action="sr-complete" class="btn btn-green btn-lg w-full">✓ Complete &amp; Log to Weekly Cap</button>
+      <div class="grid grid-2" style="gap:8px;">
+        <button type="button" data-action="sr-extend" data-mins="10" class="btn btn-white">+10m Flow Extension</button>
+        <button type="button" data-action="sr-extend" data-mins="15" class="btn btn-white">+15m Flow Extension</button>
+      </div>
+      <button type="button" data-action="close-modal" data-modal="timer-end-modal" class="btn btn-soft btn-xs" style="align-self:flex-end;">Dismiss (Finish Sentence First)</button>
+    </div>`;
+  $('timer-end-modal').classList.remove('hidden');
+}
+
+function renderTimerSettingsModal() {
+  const card = $('timer-settings-card'); if (!card) return;
+  const tp = getTimerPrefs();
+  const s = state.activeSession;
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const autoPreview = s ? getWarnThresholdSec(s.dur) : 0;
+
+  card.innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h3 class="card-title" style="font-size:15px;">Focus Timer Display &amp; Gentle Cues</h3>
+        <p class="card-sub">Keep flow uninterrupted — hides ticking seconds and uses soft audio cues.</p>
+      </div>
+      <button type="button" data-action="close-modal" data-modal="timer-settings-modal" class="btn btn-soft btn-xs">✕</button>
+    </div>
+
+    <div class="stack-sm">
+      <div class="section-label">Clock Display (Anti-Clock-Watching)</div>
+      <div class="seg w-full">
+        <button type="button" data-action="tp-display" data-val="zen" class="seg-btn w-full ${tp.display === 'zen' ? 'active' : ''}">Zen (Hidden)</button>
+        <button type="button" data-action="tp-display" data-val="coarse" class="seg-btn w-full ${tp.display === 'coarse' ? 'active' : ''}">Coarse (~min)</button>
+        <button type="button" data-action="tp-display" data-val="exact" class="seg-btn w-full ${tp.display === 'exact' ? 'active' : ''}">Exact (MM:SS)</button>
+      </div>
+      <div class="card-sub">In <strong>Zen</strong> mode, no numbers tick in your peripheral vision—just a calm pulsing dot &amp; thin progress line. Click the pill anytime to peek.</div>
+    </div>
+
+    <div class="stack-sm">
+      <div class="section-label">Pre-End Landing Cue (Non-Blocking)</div>
+      <div class="seg w-full">
+        ${[['auto','Auto'],['15','15m'],['10','10m'],['5','5m'],['off','Off']].map(([v, lbl]) => `
+          <button type="button" data-action="tp-warn" data-val="${v}" class="seg-btn w-full ${String(tp.warnMode) === v ? 'active-teal' : ''}">${lbl}</button>
+        `).join('')}
+      </div>
+      <div class="card-sub"><strong>Auto:</strong> 15m before end on 90m+ blocks, 10m on 45–89m, 5m on 20–44m.${s ? ` (Active session: ${autoPreview ? Math.round(autoPreview / 60) + 'm before end' : 'Off'})` : ''}</div>
+    </div>
+
+    <div class="stack-sm" style="background:var(--canvas);padding:10px 12px;border-radius:11px;border:1px solid var(--border-soft);font-size:12px;">
+      <label class="flex items-center justify-between gap-2" style="cursor:pointer;">
+        <span><strong>Gentle Warm Chime</strong> (1 soft tone at landing cue, calm chord at end)</span>
+        <input type="checkbox" data-action="tp-chk" data-k="sound" ${tp.sound ? 'checked' : ''} />
+      </label>
+      <label class="flex items-center justify-between gap-2" style="cursor:pointer;">
+        <span><strong>Calm End Popup</strong> (offers Complete &amp; Log or +10m/+15m Flow Extension)</span>
+        <input type="checkbox" data-action="tp-chk" data-k="popup" ${tp.popup ? 'checked' : ''} />
+      </label>
+      <label class="flex items-center justify-between gap-2" style="cursor:pointer;">
+        <span><strong>OS Desktop Notification</strong> (works while in Python/R/Word · Status: ${perm})</span>
+        <input type="checkbox" data-action="tp-chk" data-k="desktopNotify" ${tp.desktopNotify ? 'checked' : ''} />
+      </label>
+      <div class="flex-wrap gap-2" style="margin-top:4px;">
+        <button type="button" data-action="tp-test-sound" data-kind="warn" class="btn btn-white btn-xs">♪ Test Landing Chime</button>
+        <button type="button" data-action="tp-test-sound" data-kind="end" class="btn btn-white btn-xs">♪ Test End Chime</button>
+        ${perm !== 'granted' && perm !== 'unsupported' ? `<button type="button" data-action="tp-req-notify" class="btn btn-navy btn-xs">Enable OS Notify</button>` : ''}
+      </div>
+    </div>
+
+    ${s ? `
+    <div class="stack-sm">
+      <div class="section-label">Adjust Active Session Duration</div>
+      <div class="flex-wrap gap-1">
+        ${[25, 45, 60, 90, 120].map(m => `<button type="button" data-action="sr-preset" data-mins="${m}" class="btn btn-soft btn-xs">${m}m</button>`).join('')}
+        <button type="button" data-action="sr-extend" data-mins="15" class="btn btn-teal btn-xs" style="margin-left:auto;">+15m Now</button>
+      </div>
+    </div>` : ''}
+  `;
+}
+
+function triggerSessionCue(kind, s, minsLeft) {
+  const tp = getTimerPrefs();
+  if (kind === 'warn') {
+    if (tp.sound) playTimerChime('warn');
+    showLandingCueBanner(s.title, minsLeft);
+    sendTimerDesktopNotify(`~${minsLeft} min left — Landing Cue`, `${s.title}: start wrapping up to a clean stopping point.`, false);
+  } else {
+    if (tp.sound) playTimerChime('end');
+    sendTimerDesktopNotify('Focus Session Complete', `${s.title} finished. Log it or add a +15m Flow Extension.`, true);
+    if (tp.popup) openTimerEndModal();
+    else toast(`Session complete: ${s.title} — click Complete & Log when ready.`);
+  }
+}
+
+function updateSessionClockVisuals() {
+  const s = state.activeSession;
+  if (!s) return;
+  const tp = getTimerPrefs();
+  const rem = getSessionRemaining(s);
+  const dur = Math.max(1, Number(s.dur || 1));
+  const pct = Math.min(100, Math.max(0, ((dur - rem) / dur) * 100));
+  const warnSec = getWarnThresholdSec(dur);
+  const isEnded = rem <= 0;
+  const isLanding = !isEnded && warnSec > 0 && rem <= warnSec;
+
+  const fill = $('sr-progress-fill');
+  if (fill) {
+    fill.style.width = pct.toFixed(1) + '%';
+    fill.classList.toggle('is-landing', isLanding);
+  }
+  const btn = $('sr-clock');
+  const txt = $('sr-clock-txt');
+  const dot = $('sr-flow-dot');
+  if (btn && txt && dot) {
+    btn.classList.toggle('is-zen', tp.display === 'zen');
+    btn.classList.toggle('is-landing', isLanding);
+    btn.classList.toggle('is-ended', isEnded);
+    dot.classList.toggle('is-running', Boolean(s.run) && !isEnded);
+    dot.classList.toggle('is-paused', !s.run && !isEnded);
+    dot.classList.toggle('is-landing', isLanding);
+
+    if (isEnded) {
+      txt.textContent = 'Done ✓';
+    } else if (!s.run) {
+      txt.textContent = tp.display === 'exact' ? `${mmss(rem)} (Paused)` : `Paused · ${formatCoarseRemaining(rem)}`;
+    } else if (tp.display === 'zen') {
+      txt.textContent = isLanding ? 'Wrapping Up' : 'In Flow';
+    } else if (tp.display === 'coarse') {
+      txt.textContent = formatCoarseRemaining(rem);
+    } else {
+      txt.textContent = mmss(rem);
+    }
+    btn.title = `${isEnded ? 'Session complete' : `${mmss(rem)} left`} · Click to switch display (Zen / Coarse / Exact)`;
+  }
+}
+
+function syncSessionTimerNow() {
+  const s = state.activeSession;
+  if (!s) { clearInterval(sessInt); return; }
+  if (!s.run) {
+    clearInterval(sessInt);
+    updateSessionClockVisuals();
+    return;
+  }
+  if (!s.endAt) s.endAt = Date.now() + Math.max(0, Number(s.rem || 0)) * 1000;
+  const rem = getSessionRemaining(s);
+  s.rem = rem;
+
+  const warnSec = getWarnThresholdSec(s.dur);
+  if (warnSec > 0 && !s.warned && rem > 0 && rem <= warnSec) {
+    s.warned = true;
+    saveState();
+    triggerSessionCue('warn', s, Math.max(1, Math.round(rem / 60)));
+  }
+
+  if (rem <= 0) {
+    s.run = false;
+    s.endAt = null;
+    s.rem = 0;
+    clearInterval(sessInt);
+    const shouldNotify = !s.endedNotified;
+    s.endedNotified = true;
+    saveState();
+    renderSessionBar();
+    if (shouldNotify) triggerSessionCue('end', s, 0);
+    return;
+  }
+  updateSessionClockVisuals();
+}
+
 function startSession(opts) {
-  const m = Number(opts.mins || 45);
+  primeTimerAudio();
+  const m = Math.max(1, Number(opts.mins || 45));
+  const durSec = m * 60;
   state.activeSession = {
     title: opts.title || 'Focused Block',
     bucket: opts.bucket || 'math',
@@ -1997,36 +2695,53 @@ function startSession(opts) {
     lid: opts.lid || '',
     wkIdx: opts.wkIdx != null && opts.wkIdx !== '' ? Number(opts.wkIdx) : null,
     dIdx: opts.dIdx != null && opts.dIdx !== '' ? Number(opts.dIdx) : null,
-    dur: m * 60, rem: m * 60, run: true, notes: ''
+    dur: durSec, rem: durSec, extendedSec: 0,
+    startedAt: Date.now(), endAt: Date.now() + durSec * 1000,
+    run: true, warned: false, endedNotified: false, notes: ''
   };
-  saveState(); runSessTick(); renderSessionBar(); toast(`Started ${m}m: ${state.activeSession.title}`);
+  if ($('timer-end-modal')) $('timer-end-modal').classList.add('hidden');
+  saveState(); runSessTick(); renderSessionBar();
+  const warnSec = getWarnThresholdSec(durSec);
+  toast(`Started ${m}m flow: ${state.activeSession.title}${warnSec ? ` (landing cue at ${Math.round(warnSec / 60)}m left)` : ''}`);
 }
+
 function runSessTick() {
   clearInterval(sessInt);
   if (!state.activeSession || !state.activeSession.run) return;
-  sessInt = setInterval(() => {
-    if (!state.activeSession || !state.activeSession.run) return clearInterval(sessInt);
-    if (state.activeSession.rem > 0) { state.activeSession.rem--; if ($('sr-clock')) $('sr-clock').textContent = mmss(state.activeSession.rem); }
-    else { state.activeSession.run = false; clearInterval(sessInt); renderSessionBar(); toast('Session complete! Click Complete & Log.'); }
-  }, 1000);
+  syncSessionTimerNow();
+  if (state.activeSession && state.activeSession.run) {
+    sessInt = setInterval(syncSessionTimerNow, 500);
+  }
 }
+
 function renderSessionBar() {
   const bar = $('session-bar'), fab = $('fab-capture');
   const isMob = window.innerWidth <= 768;
-  if (!state.activeSession) { bar.classList.add('hidden'); if (fab) fab.style.bottom = isMob ? 'calc(68px + env(safe-area-inset-bottom))' : '20px'; return; }
-  bar.classList.remove('hidden'); if (fab) fab.style.bottom = isMob ? 'calc(146px + env(safe-area-inset-bottom))' : '74px';
+  if (!state.activeSession) {
+    bar.classList.add('hidden');
+    if (fab) fab.style.bottom = isMob ? 'calc(68px + env(safe-area-inset-bottom))' : '20px';
+    return;
+  }
+  bar.classList.remove('hidden');
+  if (fab) fab.style.bottom = isMob ? 'calc(146px + env(safe-area-inset-bottom))' : '74px';
   const s = state.activeSession;
+  const tp = getTimerPrefs();
+  const warnSec = getWarnThresholdSec(s.dur);
   $('sr-bucket').textContent = { math: 'MATH', writing: 'WRITING', data: 'DATA', surge: 'SURGE' }[s.bucket] || 'FOCUS';
   $('sr-title').textContent = s.title;
-  $('sr-sub').textContent = s.lid ? `Auto-completes ${s.lid} on finish` : `Logs into Weekly ${derived.activeWeekCap}h Cap`;
-  $('sr-clock').textContent = mmss(s.rem);
-  $('sr-toggle-btn').textContent = s.run ? 'Pause' : 'Resume';
+  $('sr-sub').textContent = `${warnSec ? `Landing cue: ${Math.round(warnSec / 60)}m before end` : 'No landing cue'} · ${tp.sound ? 'Soft chime on' : 'Muted'}`;
+  $('sr-toggle-btn').textContent = s.run ? 'Pause' : (getSessionRemaining(s) <= 0 ? 'Restart' : 'Resume');
   if (document.activeElement !== $('sr-notes')) $('sr-notes').value = s.notes || '';
+  updateSessionClockVisuals();
 }
+
 function completeSession() {
   const s = state.activeSession; if (!s) return;
   clearInterval(sessInt);
-  const elap = Math.max(60, s.dur - s.rem);
+  if ($('timer-end-modal')) $('timer-end-modal').classList.add('hidden');
+  if ($('sr-cue-banner')) $('sr-cue-banner').classList.add('hidden');
+  const rem = getSessionRemaining(s);
+  const elap = Math.max(60, (Number(s.dur || 0) - rem) + Number(s.extendedSec || 0));
   const hrs = Math.max(0.25, Math.round(((elap < 180 ? s.dur : elap) / 3600) * 4) / 4);
   let loggedViaBlock = false;
   let loggedHrs = hrs;
@@ -2037,6 +2752,17 @@ function completeSession() {
     const blk = day && day.blocks && day.blocks.find(b => b.id === s.lid);
     if (blk) {
       blk.status = 'Done';
+      if (blk.cat === 'Writing' && blk.finlandTaskId) {
+        const ft = (state.finlandTasks || []).find(x => x.id === blk.finlandTaskId);
+        if (ft) {
+          let doneHrs = 0;
+          state.zoomInDays.forEach(ww => (ww.days || []).forEach(dd => (dd.blocks || []).forEach(bb => {
+            if (bb.cat === 'Writing' && bb.status === 'Done' && bb.finlandTaskId === ft.id) doneHrs += Number(bb.hours || 0);
+          })));
+          if (doneHrs >= Number(ft.hours || 0) - 0.01) { ft.status = 'Done'; ft.completedDate = day.date; }
+          else if (ft.status === 'Not Started') ft.status = 'In Progress';
+        }
+      }
       loggedViaBlock = true;
       loggedHrs = Number(blk.hours || hrs);
       recalculateBottomUp(`Completed "${blk.title}" (${loggedHrs}h) via Live Session`);
@@ -2053,7 +2779,14 @@ function completeSession() {
     }
     if (s.ltype === 'math' && s.lid) {
       const u = state.mathUnits.find(x => x.id === s.lid);
-      if (u) u.status = 'Done';
+      if (u) {
+        u.status = 'Done';
+        u.completedDate = todayISO();
+        syncMathBlockForDate(u.completedDate);
+      }
+    } else if (s.ltype === 'finland' && s.lid) {
+      const ft = (state.finlandTasks || []).find(x => x.id === s.lid);
+      if (ft && ft.status === 'Not Started') ft.status = 'In Progress';
     } else if (s.ltype === 'deliv' && s.lid) {
       const d = state.semBDeliverables.find(x => x.id === s.lid); if (d) d.status = 'Submitted';
     } else if (s.ltype === 'popup' && s.lid) {
@@ -2066,6 +2799,9 @@ function completeSession() {
   toast(loggedViaBlock ? `Marked block Done (${loggedHrs}h filled)!` : `Logged +${loggedHrs}h!`);
 }
 
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSessionTimerNow(); });
+window.addEventListener('focus', syncSessionTimerNow);
+window.addEventListener('pageshow', syncSessionTimerNow);
 function updateBriefingBtn() {
   const b = state.morningBriefing;
   if ($('briefing-btn-label')) $('briefing-btn-label').textContent = `${b.time || '09:00'} Briefing`;
@@ -2304,7 +3040,7 @@ function renderTab() {
   const el = $('main-content');
   const map = {
     now: renderNow, dashboard: renderDashboard, zoomin: renderZoomIn,
-    pipeline: renderThesisPipeline, math: renderMath, zoomout: renderZoomOut,
+    finland: renderFinland, pipeline: renderThesisPipeline, math: renderMath, zoomout: renderZoomOut,
     semb: renderSemB, reset: renderReset
   };
   try {
@@ -2394,7 +3130,7 @@ function renderNow(el) {
             ${isSat ? '20-Min Saturday Reset, then Protected Sanctuary.' : isFried ? 'Low Battery Mode — Gear 4 Micro-Ops or Shut Down' : nextPlanned ? esc(nextPlanned.title) : 'All scheduled blocks done for today!'}
           </h2>
           <p class="card-sub" style="font-size:12.5px;">
-            ${isSat ? 'Run your quick 20-min Saturday Reset, then close the laptop for full rest & recovery.' : isFried ? 'Heavy math & writing hidden. Clear a 15m Pop-Up, listen to a podcast, or rest.' : `Assigned Math Today: ${(d._assignedMath || []).map(u => u.id).join(', ') || 'None'} · Pipeline Today: ${d.dataProcessed} · Week End Queue: ${dw.endQueue}`}
+            ${isSat ? 'Run your quick 20-min Saturday Reset, then close the laptop for full rest & recovery.' : isFried ? 'Heavy math & writing hidden. Clear a 15m Pop-Up, listen to a podcast, or rest.' : `Math Today: ${[...(d._doneMath || []).map(u => '✓ ' + u.id), ...(d._assignedMath || []).map(u => u.id)].join(', ') || 'None'} (${d.mathDone}/${d.mathPlanned}) · Pipeline Today: ${d.dataProcessed} · Week End Queue: ${dw.endQueue}`}
           </p>
         </div>
         <div class="flex-wrap gap-2">
@@ -2707,13 +3443,66 @@ function renderRelayMount() {
       </div>
       <div class="col-span-5 stack-sm">
         <input type="text" data-action="relay-note" data-id="${s.id}" value="${esc(s.notes)}" class="input w-full" placeholder="Bad epochs / ICA components / feature notes..." />
-        <div class="flex justify-end gap-2">
+        <div class="flex-wrap justify-end gap-2">
+          <button type="button" data-action="pipe-mark-done" data-id="${s.id}" class="btn btn-teal btn-xs" title="Mark Raw + Steps 1–8 Done">${subjStage(s) === 'Done' ? '↺ Undo 1–8' : '✓ Mark All 1–8 Done'}</button>
           <button type="button" data-action="relay-prev" ${relay.i === 0 ? 'disabled' : ''} class="btn btn-soft">← Prev</button>
           <button type="button" data-action="relay-next" class="btn btn-navy">Log Pace &amp; Next →</button>
         </div>
       </div>
     </div>
   </div>`;
+}
+
+function syncSubjectRowInPlace(s) {
+  if (!s) return;
+  const cols = ['raw', 'behav', ...PIPE_STEPS.map(st => st.key)];
+  cols.forEach(k => {
+    const b = $('pt-' + s.id + '-' + k);
+    if (b) {
+      b.textContent = s[k] ? 'Yes' : 'No';
+      b.className = 'btn btn-xs ' + (s[k] ? 'btn-green' : 'btn-soft');
+    }
+  });
+  const st = subjStage(s);
+  if ($('st-' + s.id)) {
+    $('st-' + s.id).textContent = st;
+    $('st-' + s.id).className = 'pill ' + stagePill(st);
+  }
+  const doneBtn = $('pdone-' + s.id);
+  if (doneBtn) {
+    const isDone = st === 'Done';
+    doneBtn.textContent = isDone ? '↺ Undo' : '✓ Done';
+    doneBtn.className = 'btn btn-xs ' + (isDone ? 'btn-soft' : 'btn-teal');
+    doneBtn.title = isDone ? 'Reset steps 1–8 back to unchecked' : 'Mark Raw + Steps 1–8 (1. HFC → 8. Feature Extraction) Done';
+  }
+  updatePipeKPIsInPlace();
+  if (relay.on) renderRelayMount();
+}
+
+function getSkippedPipeSteps(s, key) {
+  const idx = PIPE_STEPS.findIndex(st => st.key === key);
+  if (idx <= 0) return [];
+  return PIPE_STEPS.slice(0, idx).filter(st => !s[st.key]);
+}
+
+function openPipeSkipModal(s, key, skipped) {
+  const stepObj = PIPE_STEPS.find(st => st.key === key);
+  if (!s || !stepObj) return;
+  pendingPipeSkip = { id: s.id, key, skippedKeys: skipped.map(x => x.key), label: stepObj.label };
+  if ($('ps-title')) $('ps-title').textContent = `Skipped Step${skipped.length > 1 ? 's' : ''} Detected — ${s.id}`;
+  if ($('ps-sub')) $('ps-sub').textContent = `Checking ${stepObj.label} while ${skipped.length} earlier step${skipped.length > 1 ? 's are' : ' is'} still unmarked`;
+  if ($('ps-body')) {
+    $('ps-body').innerHTML = `
+      <div>You clicked <strong>${esc(stepObj.label)}</strong> for <strong>${esc(s.id)}</strong>, but ${skipped.length === 1 ? 'an earlier step is' : `${skipped.length} earlier steps are`} still unchecked:</div>
+      <div class="flex-wrap gap-1" style="margin:8px 0;">
+        ${skipped.map(st => `<span class="pill ${st.pill}">${esc(st.label)}</span>`).join('')}
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);">If you leave ${skipped.length === 1 ? 'it' : 'them'} unmarked, Auto Stage will stay on <strong>${esc(skipped[0].stage)}</strong> so you won't lose track of the skipped step.</div>
+    `;
+  }
+  if ($('ps-btn-fill')) $('ps-btn-fill').textContent = `✓ Auto-check skipped (${skipped.length}) + ${stepObj.label}`;
+  if ($('ps-btn-only')) $('ps-btn-only').textContent = `Mark only ${stepObj.label} (leave skipped unmarked)`;
+  if ($('pipe-skip-modal')) $('pipe-skip-modal').classList.remove('hidden');
 }
 
 function updatePipeKPIsInPlace() {
@@ -2776,13 +3565,14 @@ function renderPipeline(el) {
 
     <div class="table-box table-max" data-scroll="pipe">
       <table>
-        <thead><tr><th>ID</th><th>Batch</th><th class="text-center">Raw</th><th class="text-center">Behav</th>${PIPE_STEPS.map(st => `<th class="text-center">${st.label}</th>`).join('')}<th>Auto Stage</th><th>Bad Epochs / Notes</th></tr></thead>
+        <thead><tr><th>ID</th><th>Batch</th><th class="text-center">Raw</th><th class="text-center">Behav</th>${PIPE_STEPS.map(st => `<th class="text-center">${st.label}</th>`).join('')}<th>Auto Stage</th><th class="text-center">All 1–8</th><th>Bad Epochs / Notes</th></tr></thead>
         <tbody>${rows.map(s => {
           const st = subjStage(s);
           return `<tr>
             <td><strong>${s.id}</strong></td><td class="nowrap" style="color:var(--muted);">${esc(s.batch)}</td>
             ${flagCols.map(f => `<td class="text-center"><button type="button" id="pt-${s.id}-${f}" data-action="pipe-tog" data-id="${s.id}" data-f="${f}" class="btn btn-xs ${s[f] ? 'btn-green' : 'btn-soft'}">${s[f] ? 'Yes' : 'No'}</button></td>`).join('')}
             <td><span id="st-${s.id}" class="pill ${stagePill(st)}">${st}</span></td>
+            <td class="text-center nowrap"><button type="button" id="pdone-${s.id}" data-action="pipe-mark-done" data-id="${s.id}" class="btn btn-xs ${st === 'Done' ? 'btn-soft' : 'btn-teal'}" title="${st === 'Done' ? 'Reset steps 1–8 back to unchecked' : 'Mark Raw + Steps 1–8 (1. HFC → 8. Feature Extraction) Done'}">${st === 'Done' ? '↺ Undo' : '✓ Done'}</button></td>
             <td><input type="text" data-action="pipe-note" data-id="${s.id}" value="${esc(s.notes)}" class="input" style="width:170px;padding:4px 7px;" /></td>
           </tr>`;
         }).join('')}</tbody>
@@ -3180,6 +3970,225 @@ function updateMathKPIsInPlace() {
   });
 }
 
+/* --- TAB 4: FINLAND PROJECT (ARTICLE OVERVIEW, CHECKLIST & SYNCED WRITING SCHEDULE) --- */
+function renderFinland(el) {
+  ensureDerived();
+  const tasks = state.finlandTasks || [];
+  const fm = finlandMetrics();
+  const nxt = fm.nextTask;
+  const autoSync = state.finlandAutoSync !== false;
+  const f = filters.fin;
+
+  const rows = tasks.filter(t =>
+    (f.section === 'All' || t.section === f.section) &&
+    (f.status === 'All' || (f.status === 'Remaining' ? t.status !== 'Done' : t.status === f.status)) &&
+    (!f.q || t.title.toLowerCase().includes(f.q.toLowerCase()) || (t.notes || '').toLowerCase().includes(f.q.toLowerCase()) || (t.section || '').toLowerCase().includes(f.q.toLowerCase()))
+  );
+
+  const activeIdx = Math.max(0, Math.min(Number(state.selectedZoomWeekIdx) || 0, state.zoomInDays.length - 1));
+  const writingBlocks = [];
+  state.zoomInDays.forEach((w, wIdx) => {
+    (w.days || []).forEach(d => {
+      (d.blocks || []).forEach(b => {
+        if (b.cat === 'Writing' && b.status !== 'Rolled' && (b.finlandManaged || b.finlandTaskId || /^finland/i.test(b.title || '') || wIdx >= activeIdx)) {
+          if (wIdx >= activeIdx || b.finlandTaskId || /^finland/i.test(b.title || '')) {
+            writingBlocks.push({ w, wIdx, d, b });
+          }
+        }
+      });
+    });
+  });
+  const nextScheduledBlock = writingBlocks.find(x => x.b.status === 'Planned' && x.wIdx >= activeIdx) || null;
+  const sectionOpts = [...new Set([...FINLAND_SECTIONS, ...tasks.map(t => t.section).filter(Boolean)])];
+
+  el.innerHTML = `<div class="stack">
+    <div class="ripple-strip">
+      <div class="flex-wrap items-center gap-3">
+        <span><strong>Finland Project Forecast:</strong></span>
+        <span>Progress: <strong>${fm.done}/${fm.total} tasks (${fm.pct}%)</strong></span>
+        <span>Remaining: <strong>${fmtH(fm.remHrs)}h</strong></span>
+        <span>Projected Finish: <strong>${derived.finlandProjectedDate === 'Complete!' ? 'Complete!' : shortDate(derived.finlandProjectedDate)}</strong></span>
+        <span>Feb 28 Target: <strong>${daysTo('2027-02-28')}d</strong></span>
+      </div>
+      <div class="flex-wrap gap-2">
+        <button type="button" data-action="fin-toggle-sync" class="btn btn-xs ${autoSync ? 'btn-green' : 'btn-amber'}" title="Automatically sync edits, check-offs, hours & order into Weekly Zoom-In Writing blocks">
+          ${autoSync ? '⇄ Schedule Sync: ON' : '⏸ Schedule Sync: OFF'}
+        </button>
+        ${nxt ? `<button type="button" data-action="fin-next-done" class="btn btn-green btn-xs">✓ Mark Next Done</button>` : ''}
+        ${nxt ? `<button type="button" data-action="launch-session" data-title="${esc('Finland: ' + cleanFinlandTitle(nxt.title))}" data-bucket="writing" data-mins="120" data-ltype="finland" data-lid="${nxt.id}" class="btn btn-amber btn-xs">▶ Start Next (120m)</button>` : ''}
+      </div>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="card card-sm">
+        <div class="section-label">Checklist Completion</div>
+        <div class="flex justify-between items-center" style="margin-top:4px;">
+          <strong style="font-size:19px;color:var(--navy);">${fm.done}/${fm.total}</strong>
+          <span class="pill p-ok">${fm.pct}%</span>
+        </div>
+        <div class="bar-bg" style="margin-top:7px;"><div class="bar-fill" style="background:var(--med-teal);width:${fm.pct}%"></div></div>
+        <div class="card-sub" style="margin-top:5px;">${fm.inProg} in progress · ${Math.max(0, fm.total - fm.done - fm.inProg)} queued</div>
+      </div>
+
+      <div class="card card-sm">
+        <div class="section-label">Writing Hours Budget</div>
+        <div class="flex justify-between items-center" style="margin-top:4px;">
+          <strong style="font-size:19px;color:var(--navy);">${fmtH(fm.doneHrs)} / ${fmtH(fm.totalHrs)}h</strong>
+          <span class="pill p-peak">${fm.hrsPct}%</span>
+        </div>
+        <div class="bar-bg" style="margin-top:7px;"><div class="bar-fill" style="background:var(--navy);width:${fm.hrsPct}%"></div></div>
+        <div class="card-sub" style="margin-top:5px;"><strong>${fmtH(fm.remHrs)}h</strong> remaining across upcoming slots</div>
+      </div>
+
+      <div class="card card-sm">
+        <div class="section-label">Active Writing Task</div>
+        <div style="margin-top:5px;font-weight:800;font-size:13px;color:var(--navy);line-height:1.3;">
+          ${nxt ? esc(nxt.title) : 'All Finland tasks complete!'}
+        </div>
+        <div class="flex-wrap items-center gap-1" style="margin-top:6px;">
+          ${nxt ? `<span class="pill p-peak">${esc(nxt.section)}</span><span class="pill ${statusPill(nxt.status)}">${nxt.status}</span><span class="pill p-muted">${fmtH(nxt._remainingHrs || nxt.hours)}h left</span>` : '<span class="pill p-ok">Ready for Submission</span>'}
+        </div>
+      </div>
+
+      <div class="card card-sm">
+        <div class="section-label">Next Synced Writing Block</div>
+        ${nextScheduledBlock ? `
+          <div style="margin-top:5px;font-weight:800;font-size:13px;color:var(--navy);">${nextScheduledBlock.w.wk} · ${DAY_S[nextScheduledBlock.d.dayIdx]} ${shortDate(nextScheduledBlock.d.date)}</div>
+          <div class="card-sub" style="margin-top:2px;">${esc(nextScheduledBlock.b.time)} (${nextScheduledBlock.b.hours}h) — ${esc(nextScheduledBlock.b.title)}</div>
+          <button type="button" data-action="jump-zoomin-day" data-wk="${nextScheduledBlock.wIdx}" data-d="${nextScheduledBlock.d.dayIdx}" class="btn btn-soft btn-xs" style="margin-top:6px;">Open in Weekly Zoom-In →</button>
+        ` : `
+          <div class="card-sub" style="margin-top:6px;">No upcoming planned Writing blocks found in active Zoom-In weeks.</div>
+          <button type="button" data-action="zi-add-week" class="btn btn-teal btn-xs" style="margin-top:6px;">+ Add Next Zoom-In Week</button>
+        `}
+      </div>
+    </div>
+
+    <div class="card card-sm stack-sm">
+      <div class="flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="card-title">Finland Project Checklist (Two-Way Synced with Writing Schedule)</h2>
+          <p class="card-sub">Check tasks done, edit titles or hours, or reorder priority with ↑/↓ — your Weekly Zoom-In Writing blocks update automatically.</p>
+        </div>
+        <div class="flex-wrap items-center gap-2">
+          <select data-action="f-fin-sec" class="select">
+            <option value="All">All Sections</option>
+            ${sectionOpts.map(s => `<option value="${esc(s)}" ${f.section === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          </select>
+          <select data-action="f-fin-status" class="select">
+            ${['All', 'Remaining', 'Not Started', 'In Progress', 'Done'].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <input type="text" data-action="f-fin-q" value="${esc(f.q)}" class="input" placeholder="Search tasks or notes..." style="width:190px;" />
+        </div>
+      </div>
+
+      <form id="form-fin-add" class="flex-wrap gap-2" style="border-top:1px solid var(--border-soft);padding-top:10px;">
+        <select name="section" class="select" style="width:130px;">
+          ${FINLAND_SECTIONS.map(s => `<option value="${s}">${s}</option>`).join('')}
+        </select>
+        <input type="text" name="title" class="input" placeholder="Add new Finland manuscript task (e.g., Draft MEG Results subsection)..." style="flex:1;min-width:220px;" required />
+        <input type="number" name="hours" class="input" value="2" min="0.5" max="40" step="0.5" style="width:82px;text-align:center;" title="Estimated hours" />
+        <input type="text" name="notes" class="input" placeholder="Notes / target..." style="width:180px;" />
+        <button type="submit" class="btn btn-navy btn-xs">+ Add Task</button>
+      </form>
+    </div>
+
+    <div class="table-box table-max" data-scroll="finland">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-center">Done</th>
+            <th class="text-center">Order</th>
+            <th>Section</th>
+            <th>Task (Editable — Syncs to Zoom-In)</th>
+            <th class="text-center">Est. Hrs</th>
+            <th class="text-center">Status</th>
+            <th>Scheduled in Writing Plan</th>
+            <th>Notes</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.length ? rows.map(t => {
+            const realIdx = tasks.findIndex(x => x.id === t.id);
+            const slots = t._scheduledSlots || [];
+            const schedHtml = t.status === 'Done'
+              ? `<span class="pill p-ok">✓ Done${t.completedDate ? ' · ' + shortDate(t.completedDate) : ''}</span>`
+              : slots.length
+                ? `<div class="flex-wrap gap-1">${slots.map(sl => `<button type="button" data-action="jump-zoomin-day" data-wk="${sl.wkIdx}" data-d="${sl.dayIdx}" class="pill status-btn p-peak" style="font-size:10px;" title="Open ${sl.wk} in Weekly Zoom-In">${DAY_S[sl.dayIdx]} ${shortDate(sl.date)} (${sl.hours}h)</button>`).join('')}</div>`
+                : `<span class="pill p-warn" style="font-size:10px;">Unscheduled (add weeks)</span>`;
+            return `<tr class="${t.status === 'Done' ? 'fin-row-done' : ''}">
+              <td class="text-center">
+                <input type="checkbox" class="fin-chk" data-action="fin-chk" data-id="${t.id}" ${t.status === 'Done' ? 'checked' : ''} title="Mark Done / Reopen" />
+              </td>
+              <td class="text-center nowrap">
+                <button type="button" data-action="fin-move" data-id="${t.id}" data-dir="-1" ${realIdx <= 0 ? 'disabled' : ''} class="btn btn-soft btn-xs" style="padding:2px 5px;" title="Move earlier">↑</button>
+                <button type="button" data-action="fin-move" data-id="${t.id}" data-dir="1" ${realIdx >= tasks.length - 1 ? 'disabled' : ''} class="btn btn-soft btn-xs" style="padding:2px 5px;" title="Move later">↓</button>
+              </td>
+              <td>
+                <select data-action="fin-sec" data-id="${t.id}" class="select" style="padding:4px 6px;font-size:11.5px;">
+                  ${sectionOpts.map(s => `<option value="${esc(s)}" ${t.section === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                </select>
+              </td>
+              <td style="min-width:220px;">
+                <input type="text" data-action="fin-title" data-id="${t.id}" value="${esc(t.title)}" class="input" style="width:100%;font-weight:700;color:var(--navy);padding:4px 7px;" />
+              </td>
+              <td class="text-center">
+                <input type="number" step="0.5" min="0.5" max="40" data-action="fin-hrs" data-id="${t.id}" value="${Number(t.hours || 2)}" class="input" style="width:62px;text-align:center;padding:4px;" />
+              </td>
+              <td class="text-center">
+                <button type="button" data-action="fin-cycle" data-id="${t.id}" class="pill status-btn ${statusPill(t.status)}">${t.status}</button>
+              </td>
+              <td>${schedHtml}</td>
+              <td>
+                <input type="text" data-action="fin-note" data-id="${t.id}" value="${esc(t.notes || '')}" class="input" style="width:165px;padding:4px 7px;" placeholder="Section notes..." />
+              </td>
+              <td class="text-center nowrap">
+                <button type="button" data-action="launch-session" data-title="${esc('Finland: ' + cleanFinlandTitle(t.title))}" data-bucket="writing" data-mins="${Math.min(120, Math.max(30, Math.round(Number(t._remainingHrs || t.hours || 2) * 60)))}" data-ltype="finland" data-lid="${t.id}" class="btn btn-navy btn-xs" title="Start Focus Timer">▶</button>
+                <button type="button" data-action="fin-del" data-id="${t.id}" class="btn btn-soft btn-xs" title="Delete Task">✕</button>
+              </td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="9" class="text-center" style="padding:20px;color:var(--muted);">No Finland Project tasks match this filter. Use the form above to add tasks!</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card stack-sm">
+      <div class="flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="card-title">Synced Writing Schedule (Weekly Zoom-In Blocks)</h3>
+          <p class="card-sub">Live view of how your Finland tasks map onto your Sun/Fri 2h Writing blocks. Checking a block Done here updates the checklist and Weekly Zoom-In together.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-action="fin-resync" class="btn btn-soft btn-xs">↻ Re-Sync Now</button>
+          <button type="button" data-action="zi-add-week" class="btn btn-teal btn-xs">+ Add Next Week</button>
+        </div>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr><th>Week</th><th>Day &amp; Time</th><th class="text-center">Hours</th><th>Scheduled Writing Block</th><th class="text-center">Status</th><th class="text-center">Actions</th></tr>
+          </thead>
+          <tbody>
+            ${writingBlocks.length ? writingBlocks.map(({ w, wIdx, d, b }) => `
+              <tr class="${wIdx === activeIdx ? 'row-selected' : ''}">
+                <td class="nowrap"><strong>${w.wk}</strong> ${wIdx === activeIdx ? '<span class="pill p-peak" style="font-size:9px;">ACTIVE</span>' : ''}</td>
+                <td class="nowrap">${DAY_S[d.dayIdx]} ${shortDate(d.date)} · ${esc(b.time)}</td>
+                <td class="text-center"><strong>${b.hours}h</strong></td>
+                <td style="font-weight:700;color:var(--navy);${b.status === 'Done' ? 'text-decoration:line-through;opacity:0.65;' : ''}">${esc(b.title)}</td>
+                <td class="text-center">
+                  <button type="button" data-action="zi-blk-status" data-wk="${wIdx}" data-d="${d.dayIdx}" data-bid="${b.id}" class="btn btn-xs ${b.status === 'Done' ? 'btn-green' : 'btn-white'}">${b.status === 'Done' ? '✓ Done' : '○ Plan'}</button>
+                </td>
+                <td class="text-center nowrap">
+                  <button type="button" data-action="jump-zoomin-day" data-wk="${wIdx}" data-d="${d.dayIdx}" class="btn btn-soft btn-xs">Open Week</button>
+                </td>
+              </tr>`).join('') : `<tr><td colspan="6" class="text-center" style="color:var(--muted);">No Writing blocks scheduled yet.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderMath(el) {
   const mm = mathMetrics(), nxt = nextMathUnit();
   const rows = state.mathUnits.filter(u =>
@@ -3240,7 +4249,7 @@ function renderMath(el) {
           <td style="font-weight:600;">${esc(u.title)}</td>
           <td class="nowrap">${esc(u.window)}</td>
           <td><span class="pill ${u.priority.includes('High') ? 'p-surge' : 'p-muted'}">${esc(u.priority)}</span></td>
-          <td class="text-center"><button type="button" data-action="cycle-math" data-id="${u.id}" class="pill status-btn ${statusPill(u.status)}">${u.status}</button></td>
+          <td class="text-center"><button type="button" data-action="cycle-math" data-id="${u.id}" class="pill status-btn ${statusPill(u.status)}">${u.status}</button><div id="md-${u.id}" style="font-size:9.5px;color:var(--muted);margin-top:2px;">${u.status === 'Done' && u.completedDate ? shortDate(u.completedDate) : ''}</div></td>
           <td><input type="text" data-action="math-note" data-id="${u.id}" value="${esc(u.notes)}" class="input" style="width:160px;padding:4px 7px;" /></td>
           <td class="text-center"><button type="button" data-action="launch-session" data-title="${esc(u.id + ': ' + u.title)}" data-bucket="math" data-mins="90" data-ltype="math" data-lid="${u.id}" class="btn btn-navy btn-xs" title="Start 90m (1.5h) lesson">▶</button></td>
         </tr>`).join('')}</tbody>
@@ -3428,7 +4437,9 @@ function renderZoomIn(el) {
         const isToday = d.date === tIso, isSat = d.dayIdx === 6;
         const isMobAct = mobileZoomDayIdx === d.dayIdx;
         const formKey = `${wIdx}-${d.dayIdx}`;
+        const doneMathDay = d._doneMath || [];
         const assigned = d._assignedMath || [];
+        const openMathSlots = Math.max(0, (d.mathPlanned || 0) - (d.mathDone || 0));
         return `
           <div class="day-card ${isToday ? 'is-today' : ''} ${isSat ? 'is-sat' : ''} ${d.inactive ? 'is-inactive' : ''} ${isMobAct ? 'm-day-active' : ''}">
             <!-- Day Header -->
@@ -3479,10 +4490,13 @@ function renderZoomIn(el) {
                     <button type="button" data-action="zi-math-plan" data-wk="${wIdx}" data-d="${d.dayIdx}" data-delta="1" class="step-btn" title="Increase Planned Math">+</button>
                   </div>
                 </div>
-                ${assigned.length ? `<div class="flex-wrap gap-1">${assigned.map(u => `<span class="pill p-ok" style="font-size:9.5px;padding:1px 5px;" title="${esc(u.title)}">${u.id}</span>`).join('')}</div>` : '<div style="font-size:10px;color:var(--muted);">No assigned lessons</div>'}
+                ${(doneMathDay.length || assigned.length) ? `<div class="flex-wrap gap-1">
+                  ${doneMathDay.map(u => `<button type="button" data-action="zi-math-toggle" data-id="${u.id}" data-wk="${wIdx}" data-d="${d.dayIdx}" class="math-pill-btn is-done" title="${esc(u.title)} (Done — click to undo)">✓ ${u.id}</button>`).join('')}
+                  ${assigned.map(u => `<button type="button" data-action="zi-math-toggle" data-id="${u.id}" data-wk="${wIdx}" data-d="${d.dayIdx}" class="math-pill-btn is-todo" title="${esc(u.title)} (Click to mark Done)">${u.id}</button>`).join('')}
+                </div>` : '<div style="font-size:10px;color:var(--muted);">No assigned lessons</div>'}
                 <div class="grid grid-2" style="gap:4px;">
-                  <button type="button" data-action="zi-math-extra" data-wk="${wIdx}" data-d="${d.dayIdx}" class="btn btn-green btn-xs" style="font-size:10px;padding:3px 4px;" title="Mark next math unit Done & shift forecast earlier">+ Extra</button>
-                  <button type="button" data-action="zi-math-miss" data-wk="${wIdx}" data-d="${d.dayIdx}" ${d.mathPlanned <= 0 ? 'disabled' : ''} class="btn btn-amber btn-xs" style="font-size:10px;padding:3px 4px;" title="Roll 1 missed lesson forward cleanly">✗ Roll</button>
+                  <button type="button" data-action="zi-math-extra" data-wk="${wIdx}" data-d="${d.dayIdx}" class="btn btn-green btn-xs" style="font-size:10px;padding:3px 4px;" title="Mark next math unit Done on this day & shift forecast earlier">+ Extra</button>
+                  <button type="button" data-action="zi-math-miss" data-wk="${wIdx}" data-d="${d.dayIdx}" ${openMathSlots <= 0 ? 'disabled' : ''} class="btn btn-amber btn-xs" style="font-size:10px;padding:3px 4px;" title="Roll 1 unfinished planned lesson forward cleanly">✗ Roll</button>
                 </div>
               </div>
 
@@ -3837,7 +4851,7 @@ document.addEventListener('click', async e => {
   }
   const btn = e.target.closest('[data-action]');
   if (!btn) {
-    if (e.target.classList.contains('modal-bg')) e.target.classList.add('hidden');
+    if (e.target.classList.contains('modal-bg')) { e.target.classList.add('hidden'); if (e.target.id === 'pipe-skip-modal') pendingPipeSkip = null; }
     return;
   }
   const act = btn.dataset.action;
@@ -3977,13 +4991,81 @@ document.addEventListener('click', async e => {
     startSession({ title: btn.dataset.title, bucket: btn.dataset.bucket, mins: btn.dataset.mins, ltype: btn.dataset.ltype, lid: btn.dataset.lid, wkIdx: btn.dataset.wk, dIdx: btn.dataset.d }); return;
   }
   if (act === 'sr-preset' && state.activeSession) {
-    const m = Number(btn.dataset.mins); state.activeSession.dur = m * 60; state.activeSession.rem = m * 60; saveState(); renderSessionBar(); return;
+    primeTimerAudio();
+    const m = Number(btn.dataset.mins), durSec = m * 60;
+    const s = state.activeSession;
+    s.dur = durSec; s.rem = durSec; s.warned = false; s.endedNotified = false;
+    s.endAt = s.run ? (Date.now() + durSec * 1000) : null;
+    saveState(); if (s.run) runSessTick(); renderSessionBar();
+    if ($('timer-settings-modal') && !$('timer-settings-modal').classList.contains('hidden')) renderTimerSettingsModal();
+    toast(`Timer set to ${m}m`); return;
+  }
+  if (act === 'sr-extend' && state.activeSession) {
+    primeTimerAudio();
+    const addMins = Number(btn.dataset.mins || 15), addSec = addMins * 60;
+    const s = state.activeSession;
+    const curRem = getSessionRemaining(s);
+    s.dur = Number(s.dur || 0) + addSec;
+    s.rem = curRem + addSec;
+    s.endAt = Date.now() + s.rem * 1000;
+    s.run = true; s.endedNotified = false;
+    s.warned = true;
+    if ($('timer-end-modal')) $('timer-end-modal').classList.add('hidden');
+    if ($('timer-settings-modal')) $('timer-settings-modal').classList.add('hidden');
+    saveState(); runSessTick(); renderSessionBar();
+    toast(`Extended +${addMins}m — stay in flow!`); return;
   }
   if (act === 'sr-toggle' && state.activeSession) {
-    state.activeSession.run = !state.activeSession.run; if (state.activeSession.run) runSessTick(); else clearInterval(sessInt); saveState(); renderSessionBar(); return;
+    primeTimerAudio();
+    const s = state.activeSession;
+    if (s.run) {
+      s.rem = getSessionRemaining(s);
+      s.endAt = null;
+      s.run = false;
+      clearInterval(sessInt);
+    } else {
+      if (getSessionRemaining(s) <= 0) {
+        s.rem = s.dur; s.warned = false; s.endedNotified = false;
+      }
+      s.endAt = Date.now() + s.rem * 1000;
+      s.run = true;
+      runSessTick();
+    }
+    saveState(); renderSessionBar(); return;
+  }
+  if (act === 'sr-cycle-display') {
+    const tp = getTimerPrefs(), ord = ['zen', 'coarse', 'exact'];
+    tp.display = ord[(ord.indexOf(tp.display) + 1) % ord.length];
+    saveState(); updateSessionClockVisuals();
+    toast({ zen: 'Clock: Zen (Hidden — Anti-Distraction)', coarse: 'Clock: Coarse (~minutes only)', exact: 'Clock: Exact (MM:SS)' }[tp.display]);
+    return;
+  }
+  if (act === 'sr-open-settings') { renderTimerSettingsModal(); $('timer-settings-modal').classList.remove('hidden'); return; }
+  if (act === 'sr-dismiss-cue') { clearTimeout(cueBannerTimer); if ($('sr-cue-banner')) $('sr-cue-banner').classList.add('hidden'); return; }
+  if (act === 'tp-display') { getTimerPrefs().display = btn.dataset.val; saveState(); renderTimerSettingsModal(); renderSessionBar(); return; }
+  if (act === 'tp-warn') {
+    getTimerPrefs().warnMode = btn.dataset.val;
+    if (state.activeSession) {
+      const rem = getSessionRemaining(state.activeSession);
+      const wSec = getWarnThresholdSec(state.activeSession.dur);
+      state.activeSession.warned = wSec > 0 && rem <= wSec;
+    }
+    saveState(); renderTimerSettingsModal(); renderSessionBar(); return;
+  }
+  if (act === 'tp-test-sound') { primeTimerAudio(); playTimerChime(btn.dataset.kind || 'warn'); return; }
+  if (act === 'tp-req-notify') {
+    if (!('Notification' in window)) return toast('Notifications not supported');
+    const p = await Notification.requestPermission();
+    if (p === 'granted') { getTimerPrefs().desktopNotify = true; saveState(); toast('Desktop notifications enabled!'); }
+    renderTimerSettingsModal(); return;
   }
   if (act === 'sr-complete') { completeSession(); return; }
-  if (act === 'sr-discard') { clearInterval(sessInt); state.activeSession = null; saveState(); renderSessionBar(); return; }
+  if (act === 'sr-discard') {
+    clearInterval(sessInt);
+    if ($('timer-end-modal')) $('timer-end-modal').classList.add('hidden');
+    if ($('sr-cue-banner')) $('sr-cue-banner').classList.add('hidden');
+    state.activeSession = null; saveState(); renderSessionBar(); return;
+  }
 
   // Quick Capture
   if (act === 'open-capture') {
@@ -4048,17 +5130,57 @@ document.addEventListener('click', async e => {
   // Tab 3: Pipeline & Relay Runner (IN-PLACE ZERO SCROLL JUMP)
   if (act === 'pipe-tog') {
     const s = state.subjects.find(x => x.id === btn.dataset.id), f = btn.dataset.f; if (!s) return;
-    s[f] = !s[f];
-    if (s[f] && f !== 'raw') {
-      s.raw = true;
-      const rawBtn = $('pt-' + s.id + '-raw');
-      if (rawBtn) { rawBtn.textContent = 'Yes'; rawBtn.className = 'btn btn-xs btn-green'; }
+    const turningOn = !s[f];
+    if (turningOn) {
+      const skipped = getSkippedPipeSteps(s, f);
+      if (skipped.length) {
+        openPipeSkipModal(s, f, skipped);
+        return;
+      }
     }
+    s[f] = turningOn;
+    if (s[f] && f !== 'raw') s.raw = true;
     saveState();
-    btn.textContent = s[f] ? 'Yes' : 'No'; btn.className = 'btn btn-xs ' + (s[f] ? 'btn-green' : 'btn-soft');
-    const st = subjStage(s); if ($('st-' + s.id)) { $('st-' + s.id).textContent = st; $('st-' + s.id).className = 'pill ' + stagePill(st); }
-    updatePipeKPIsInPlace();
-    if (relay.on) renderRelayMount();
+    syncSubjectRowInPlace(s);
+    return;
+  }
+  if (act === 'pipe-skip-fill' || act === 'pipe-skip-only') {
+    if (!pendingPipeSkip) { if ($('pipe-skip-modal')) $('pipe-skip-modal').classList.add('hidden'); return; }
+    const { id, key, skippedKeys, label } = pendingPipeSkip;
+    pendingPipeSkip = null;
+    if ($('pipe-skip-modal')) $('pipe-skip-modal').classList.add('hidden');
+    const s = state.subjects.find(x => x.id === id);
+    if (!s) return;
+    s.raw = true;
+    if (act === 'pipe-skip-fill') {
+      skippedKeys.forEach(k => { s[k] = true; });
+    }
+    s[key] = true;
+    saveState();
+    syncSubjectRowInPlace(s);
+    toast(act === 'pipe-skip-fill' ? `${s.id}: Checked skipped steps + ${label}` : `${s.id}: Marked ${label} (skipped steps left unmarked)`);
+    return;
+  }
+  if (act === 'pipe-skip-cancel') {
+    pendingPipeSkip = null;
+    if ($('pipe-skip-modal')) $('pipe-skip-modal').classList.add('hidden');
+    return;
+  }
+  if (act === 'pipe-mark-done') {
+    const s = state.subjects.find(x => x.id === btn.dataset.id); if (!s) return;
+    const alreadyDone = subjStage(s) === 'Done';
+    if (alreadyDone) {
+      PIPE_STEPS.forEach(st => { s[st.key] = false; });
+      saveState();
+      syncSubjectRowInPlace(s);
+      toast(`${s.id}: Reverted steps 1–8`);
+    } else {
+      s.raw = true;
+      PIPE_STEPS.forEach(st => { s[st.key] = true; });
+      saveState();
+      syncSubjectRowInPlace(s);
+      toast(`${s.id}: Marked all steps (1. HFC → 8. Feature Extraction) Done!`);
+    }
     return;
   }
   if (act === 'start-relay') {
@@ -4135,18 +5257,78 @@ document.addEventListener('click', async e => {
     btn.textContent = a.status; btn.className = 'pill status-btn ' + statusPill(a.status); return;
   }
 
-  // Tab 6: Math Burn-Down (IN-PLACE + BOTTOM-UP CASCADE)
+  // Tab 4: Finland Project Checklist Actions (Two-Way Synced with Writing Schedule)
+  if (act === 'fin-toggle-sync') {
+    state.finlandAutoSync = state.finlandAutoSync === false ? true : false;
+    recalculateBottomUp(`Finland Writing Schedule Auto-Sync → ${state.finlandAutoSync ? 'ON' : 'OFF'}`);
+    saveState(); preserveScroll(renderTab);
+    toast(state.finlandAutoSync ? 'Writing schedule auto-sync enabled!' : 'Writing schedule auto-sync paused'); return;
+  }
+  if (act === 'fin-resync') {
+    state.finlandAutoSync = true;
+    recalculateBottomUp('Re-synced Finland Project checklist to Writing blocks');
+    saveState(); preserveScroll(renderTab); toast('Writing schedule re-synced!'); return;
+  }
+  if (act === 'fin-next-done') {
+    const t = finlandMetrics().nextTask;
+    if (!t) return toast('All Finland Project tasks are already Done!');
+    setFinlandTaskStatus(t, 'Done', todayISO());
+    recalculateBottomUp(`Completed Finland task "${t.title}"`);
+    saveState(); preserveScroll(renderTab);
+    if (state.finlandTasks.every(x => x.status === 'Done')) confetti();
+    toast(`Completed "${t.title}" & updated Writing schedule!`); return;
+  }
+  if (act === 'fin-cycle') {
+    const t = (state.finlandTasks || []).find(x => x.id === btn.dataset.id);
+    if (!t) return;
+    const ord = ['Not Started', 'In Progress', 'Done'];
+    const nxtSt = ord[(ord.indexOf(t.status) + 1) % ord.length];
+    setFinlandTaskStatus(t, nxtSt, todayISO());
+    recalculateBottomUp(`Finland "${t.title}" → ${nxtSt}`);
+    saveState(); preserveScroll(renderTab);
+    if (nxtSt === 'Done' && state.finlandTasks.every(x => x.status === 'Done')) confetti();
+    return;
+  }
+  if (act === 'fin-move') {
+    const arr = state.finlandTasks || [];
+    const idx = arr.findIndex(x => x.id === btn.dataset.id);
+    const dir = Number(btn.dataset.dir);
+    if (idx < 0 || idx + dir < 0 || idx + dir >= arr.length) return;
+    const tmp = arr[idx]; arr[idx] = arr[idx + dir]; arr[idx + dir] = tmp;
+    recalculateBottomUp(`Reordered Finland task "${tmp.title}"`);
+    saveState(); preserveScroll(renderTab); return;
+  }
+  if (act === 'fin-del') {
+    const t = (state.finlandTasks || []).find(x => x.id === btn.dataset.id);
+    state.finlandTasks = (state.finlandTasks || []).filter(x => x.id !== btn.dataset.id);
+    recalculateBottomUp(`Removed Finland task "${t ? t.title : btn.dataset.id}"`);
+    saveState(); preserveScroll(renderTab); toast('Task removed & Writing schedule updated'); return;
+  }
+
+  // Tab 6: Math Burn-Down (IN-PLACE + DATE-ANCHORED BOTTOM-UP CASCADE)
   if (act === 'cycle-math') {
     const u = state.mathUnits.find(x => x.id === btn.dataset.id), ord = ['Not Started', 'Watched', 'Done'];
+    const prevDate = u.completedDate;
     u.status = ord[(ord.indexOf(u.status) + 1) % ord.length];
-    recalculateBottomUp(`Math ${u.id} → ${u.status}`); saveState();
+    if (u.status === 'Done') {
+      u.completedDate = todayISO();
+      syncMathBlockForDate(u.completedDate);
+    } else {
+      u.completedDate = null;
+      if (prevDate) syncMathBlockForDate(prevDate);
+    }
+    recalculateBottomUp(`Math ${u.id} → ${u.status}${u.completedDate ? ' (' + shortDate(u.completedDate) + ')' : ''}`);
+    saveState();
     btn.textContent = u.status; btn.className = 'pill status-btn ' + statusPill(u.status);
+    if ($('md-' + u.id)) $('md-' + u.id).textContent = u.status === 'Done' && u.completedDate ? shortDate(u.completedDate) : '';
     updateMathKPIsInPlace(); return;
   }
   if (act === 'math-next-done') {
     const u = nextMathUnit(); if (!u) return;
-    u.status = 'Done'; recalculateBottomUp(`Completed ${u.id}`); saveState(); preserveScroll(renderTab);
-    if (u.id === 'L58') confetti(); toast(`Marked ${u.id} Done!`); return;
+    u.status = 'Done'; u.completedDate = todayISO();
+    syncMathBlockForDate(u.completedDate);
+    recalculateBottomUp(`Completed ${u.id} (${shortDate(u.completedDate)})`); saveState(); preserveScroll(renderTab);
+    if (u.id === 'L58') confetti(); toast(`Marked ${u.id} Done on ${shortDate(u.completedDate)}!`); return;
   }
 
   // Tab 7 & 8: Milestones & Zoom-Out (IN-PLACE)
@@ -4192,7 +5374,7 @@ document.addEventListener('click', async e => {
     let n = Number(d.dataProcessed || 0), adv = 0;
     for (const s of state.subjects) {
       if (adv >= n) break;
-      if (s.raw && !s.feat) { PIPE_STEPS.forEach(st => { s[st.key] = true; }); adv++; }
+      if (s.raw && subjStage(s) !== 'Done') { PIPE_STEPS.forEach(st => { s[st.key] = true; }); adv++; }
     }
     saveState(); toast(adv ? `Advanced ${adv} queued subject(s) to Done in Pipeline!` : 'No raw subjects waiting in Pipeline'); return;
   }
@@ -4208,16 +5390,37 @@ document.addEventListener('click', async e => {
     recalculateBottomUp(`${w.wk} ${DAY_S[d.dayIdx]} Planned Math → ${d.mathPlanned} (${fmtH(hrs)}h)`);
     saveState(); preserveScroll(renderTab); return;
   }
+  if (act === 'zi-math-toggle') {
+    const w = state.zoomInDays[Number(btn.dataset.wk)], d = w.days[Number(btn.dataset.d)];
+    const u = state.mathUnits.find(x => x.id === btn.dataset.id);
+    if (!u || !d) return;
+    if (u.status === 'Done') {
+      u.status = 'Not Started';
+      u.completedDate = null;
+      syncMathBlockForDate(d.date);
+      recalculateBottomUp(`Reopened Math ${u.id} on ${w.wk} ${DAY_S[d.dayIdx]}`);
+      saveState(); preserveScroll(renderTab); toast(`Reopened ${u.id}`); return;
+    } else {
+      u.status = 'Done';
+      u.completedDate = d.date;
+      syncMathBlockForDate(d.date);
+      recalculateBottomUp(`Math Done (${u.id}) on ${w.wk} ${DAY_S[d.dayIdx]}`);
+      saveState(); preserveScroll(renderTab);
+      if (u.id === 'L58') confetti();
+      toast(`Marked ${u.id} Done on ${DAY_S[d.dayIdx]} ${shortDate(d.date)}!`); return;
+    }
+  }
   if (act === 'zi-math-extra') {
     const w = state.zoomInDays[Number(btn.dataset.wk)], d = w.days[Number(btn.dataset.d)], u = nextMathUnit();
-    if (!u) return toast('All 48 Math units are already Done!');
-    u.status = 'Done'; d.mathDone = (d.mathDone || 0) + 1;
+    if (!u) return toast('All Math units are already Done!');
+    u.status = 'Done'; u.completedDate = d.date;
+    const newDone = (state.mathUnits || []).filter(x => x.status === 'Done' && x.completedDate === d.date).length + Number(d.mathDoneLegacy || 0);
     const mBlk = (d.blocks || []).find(b => b.cat === 'Math' && b.status !== 'Rolled');
     let extraNote = '';
-    if (d.mathPlanned > 0 && d.mathDone === d.mathPlanned && mBlk && mBlk.status !== 'Done') {
+    if (d.mathPlanned > 0 && newDone === d.mathPlanned && mBlk && mBlk.status !== 'Done') {
       mBlk.status = 'Done';
       extraNote = ' · Math Sprint filled Done!';
-    } else if (d.mathDone > (d.mathPlanned || 0)) {
+    } else if (newDone > (d.mathPlanned || 0)) {
       if (mBlk) {
         mBlk.hours = Number(((mBlk.hours || 0) + MATH_HRS_PER_LESSON).toFixed(2));
         mBlk.status = 'Done';
@@ -4233,7 +5436,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'zi-math-miss') {
     const wIdx = Number(btn.dataset.wk), dIdx = Number(btn.dataset.d), w = state.zoomInDays[wIdx], d = w.days[dIdx];
-    if ((d.mathPlanned || 0) <= 0) return;
+    if ((d.mathPlanned || 0) - (d.mathDone || 0) <= 0) return toast('No unfinished math lessons left on this day to roll.');
     d.mathPlanned--; d.mathMissed = (d.mathMissed || 0) + 1;
     const mBlk = d.blocks.find(b => b.cat === 'Math');
     if (mBlk) {
@@ -4257,8 +5460,31 @@ document.addEventListener('click', async e => {
     if (!b) return;
     const wasDone = b.status === 'Done';
     b.status = wasDone ? 'Planned' : 'Done';
-    recalculateBottomUp(`${b.status === 'Done' ? 'Completed' : 'Reopened'} "${b.title}" (${b.hours}h)`);
-    saveState(); preserveScroll(renderTab); return;
+    let finMsg = '';
+    if (b.cat === 'Writing' && b.finlandTaskId) {
+      const ft = (state.finlandTasks || []).find(x => x.id === b.finlandTaskId);
+      if (ft) {
+        let doneHrs = 0;
+        state.zoomInDays.forEach(ww => (ww.days || []).forEach(dd => (dd.blocks || []).forEach(bb => {
+          if (bb.cat === 'Writing' && bb.status === 'Done' && bb.finlandTaskId === ft.id) doneHrs += Number(bb.hours || 0);
+        })));
+        if (b.status === 'Done') {
+          if (doneHrs >= Number(ft.hours || 0) - 0.01) {
+            ft.status = 'Done'; ft.completedDate = d.date;
+            finMsg = ` · Finland "${ft.title}" Done!`;
+          } else if (ft.status === 'Not Started') {
+            ft.status = 'In Progress';
+          }
+        } else if (ft.status === 'Done' && doneHrs < Number(ft.hours || 0) - 0.01) {
+          ft.status = doneHrs > 0 ? 'In Progress' : 'Not Started';
+          ft.completedDate = null;
+        }
+      }
+    }
+    recalculateBottomUp(`${b.status === 'Done' ? 'Completed' : 'Reopened'} "${b.title}" (${b.hours}h)${finMsg}`);
+    saveState(); preserveScroll(renderTab);
+    if (finMsg) toast(finMsg.replace(/^ · /, ''));
+    return;
   }
   if (act === 'zi-blk-roll') {
     const wIdx = Number(btn.dataset.wk), dIdx = Number(btn.dataset.d), w = state.zoomInDays[wIdx], d = w.days[dIdx], b = d.blocks.find(x => x.id === btn.dataset.bid);
@@ -4368,20 +5594,22 @@ document.addEventListener('change', e => {
   if (act === 'bs-enabled') { state.morningBriefing.enabled = el.checked; saveState(); updateBriefingBtn(); return; }
   if (act === 'bs-time') { state.morningBriefing.time = el.value || '09:00'; saveState(); updateBriefingBtn(); return; }
   if (act === 'bs-desk') { state.morningBriefing.desktopNotify = el.checked; saveState(); return; }
+  if (act === 'tp-chk') { getTimerPrefs()[el.dataset.k] = el.checked; saveState(); renderSessionBar(); return; }
   if (act === 'relay-flag') {
     const s = state.subjects.find(x => x.id === el.dataset.id);
     if (s) {
+      if (el.checked) {
+        const skipped = getSkippedPipeSteps(s, el.dataset.f);
+        if (skipped.length) {
+          el.checked = false;
+          openPipeSkipModal(s, el.dataset.f, skipped);
+          return;
+        }
+      }
       s[el.dataset.f] = el.checked;
       if (el.checked) s.raw = true;
       saveState();
-      ['raw', el.dataset.f].forEach(k => {
-        const b = $('pt-' + s.id + '-' + k);
-        if (b) { b.textContent = s[k] ? 'Yes' : 'No'; b.className = 'btn btn-xs ' + (s[k] ? 'btn-green' : 'btn-soft'); }
-      });
-      const st = subjStage(s);
-      if ($('st-' + s.id)) { $('st-' + s.id).textContent = st; $('st-' + s.id).className = 'pill ' + stagePill(st); }
-      renderRelayMount();
-      updatePipeKPIsInPlace();
+      syncSubjectRowInPlace(s);
     }
     return;
   }
@@ -4396,6 +5624,41 @@ document.addEventListener('change', e => {
   }
   if (act === 'f-math-phase') { filters.math.phase = el.value; preserveScroll(renderTab); return; }
   if (act === 'f-math-status') { filters.math.status = el.value; preserveScroll(renderTab); return; }
+  if (act === 'f-fin-sec') { filters.fin.section = el.value; preserveScroll(renderTab); return; }
+  if (act === 'f-fin-status') { filters.fin.status = el.value; preserveScroll(renderTab); return; }
+  if (act === 'fin-chk') {
+    const t = (state.finlandTasks || []).find(x => x.id === el.dataset.id);
+    if (t) {
+      setFinlandTaskStatus(t, el.checked ? 'Done' : 'Not Started', todayISO());
+      recalculateBottomUp(`Finland "${t.title}" → ${t.status}`);
+      saveState(); preserveScroll(renderTab);
+      if (el.checked && state.finlandTasks.every(x => x.status === 'Done')) confetti();
+    }
+    return;
+  }
+  if (act === 'fin-sec') {
+    const t = (state.finlandTasks || []).find(x => x.id === el.dataset.id);
+    if (t) { t.section = el.value; saveState(); }
+    return;
+  }
+  if (act === 'fin-hrs') {
+    const t = (state.finlandTasks || []).find(x => x.id === el.dataset.id);
+    if (t) {
+      t.hours = Math.max(0.5, Number(el.value || 2));
+      recalculateBottomUp(`Finland "${t.title}" est. → ${t.hours}h`);
+      saveState(); preserveScroll(renderTab);
+    }
+    return;
+  }
+  if (act === 'fin-title') {
+    const t = (state.finlandTasks || []).find(x => x.id === el.dataset.id);
+    if (t) {
+      t.title = el.value.trim() || t.title;
+      recalculateBottomUp(`Updated Finland task → "${t.title}"`);
+      saveState(); preserveScroll(renderTab);
+    }
+    return;
+  }
   if (act === 'f-ms-type') { filters.ms.type = el.value; preserveScroll(renderTab); return; }
   if (act === 'f-ms-status') { filters.ms.status = el.value; preserveScroll(renderTab); return; }
   if (act === 'bp-slide') {
@@ -4426,7 +5689,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('input', e => {
   const el = e.target, act = el.dataset.action; if (!act) return;
-  if (act === 'sr-notes' && state.activeSession) { state.activeSession.notes = el.value; saveState(); return; }
+  if (act === 'sr-notes' && state.activeSession) { state.activeSession.notes = el.value; if (el.id === 'sr-end-notes' && $('sr-notes')) $('sr-notes').value = el.value; saveState(); return; }
   if (act === 'edit-big3') { state.big3Anchors[Number(el.dataset.idx)].text = el.value; saveState(); return; }
   if (act === 'pipe-note' || act === 'relay-note') { const s = state.subjects.find(x => x.id === el.dataset.id); if (s) { s.notes = el.value; saveState(); } return; }
   if (act === 'math-note') { const u = state.mathUnits.find(x => x.id === el.dataset.id); if (u) { u.notes = el.value; saveState(); } return; }
@@ -4439,6 +5702,9 @@ document.addEventListener('input', e => {
   if (act === 'hl-note') { state.healthLog[Number(el.dataset.i)].notes = el.value; saveState(); return; }
   if (act === 'f-pipe-q') { filters.pipe.q = el.value; preserveScroll(renderTab); return; }
   if (act === 'f-math-q') { filters.math.q = el.value; preserveScroll(renderTab); return; }
+  if (act === 'f-fin-q') { filters.fin.q = el.value; preserveScroll(renderTab); return; }
+  if (act === 'fin-note') { const t = (state.finlandTasks || []).find(x => x.id === el.dataset.id); if (t) { t.notes = el.value; saveState(); } return; }
+  if (act === 'fin-title') { const t = (state.finlandTasks || []).find(x => x.id === el.dataset.id); if (t) { t.title = el.value; recalculateBottomUp(null); saveState(); } return; }
 });
 
 document.addEventListener('submit', e => {
@@ -4479,6 +5745,18 @@ document.addEventListener('submit', e => {
     state.thesis.figuresTables.push({ id, kind, section: section || 'Results', title, tool, status: 'Planned', notes: '' });
     saveState(); preserveScroll(renderTab); toast(`Added ${id}`); return;
   }
+  if (f.id === 'form-fin-add') {
+    const title = f.elements.title.value.trim();
+    const section = f.elements.section.value || 'Results';
+    const hours = Math.max(0.5, Number(f.elements.hours.value || 2));
+    const notes = f.elements.notes.value.trim();
+    if (!title) return;
+    if (!Array.isArray(state.finlandTasks)) state.finlandTasks = [];
+    const id = 'FIN' + pad2(state.finlandTasks.length + 1) + '_' + uid().slice(1, 4);
+    state.finlandTasks.push({ id, section, title, hours, status: 'Not Started', completedDate: null, notes });
+    recalculateBottomUp(`Added Finland task "${title}" (${hours}h)`);
+    saveState(); f.reset(); preserveScroll(renderTab); toast(`Added "${title}" & updated Writing schedule!`); return;
+  }
   if (f.id === 'form-th-add-chap') {
     const chapter = f.elements.chapter.value.trim(), title = f.elements.title.value.trim(), targetWords = Math.max(0, Number(f.elements.targetWords.value || 0));
     if (!title) return;
@@ -4511,7 +5789,7 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { document.querySelectorAll('.modal-bg').forEach(m => m.classList.add('hidden')); if ($('theme-menu')) $('theme-menu').classList.add('hidden'); }
+  if (e.key === 'Escape') { pendingPipeSkip = null; document.querySelectorAll('.modal-bg').forEach(m => m.classList.add('hidden')); if ($('theme-menu')) $('theme-menu').classList.add('hidden'); }
   if ((e.key === 'n' || e.key === 'N') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
     e.preventDefault(); $('fab-capture').click();
   }
