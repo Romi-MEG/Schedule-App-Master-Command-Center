@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Work-Study Command Center</title>
   <meta name="theme-color" content="#37000F" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Command Center" />
@@ -1413,9 +1414,9 @@ function syncFinlandWritingSchedule(activeIdx) {
             const blkHrs = Math.max(0.25, Number(b.hours || 2));
             b.finlandManaged = true;
             b.finlandTaskId = cur.task.id;
-            const slotObj = { wk: wk.wk, wkIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, block: b, hours: blkHrs };
+            const slotObj = { wk: wk.wk, wkIdx: wIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, block: b, hours: blkHrs };
             cur.slots.push(slotObj);
-            cur.task._scheduledSlots.push({ wk: wk.wk, wkIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, hours: blkHrs });
+            cur.task._scheduledSlots.push({ wk: wk.wk, wkIdx: wIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, hours: blkHrs });
             if (!wkTaskTitles.includes(cur.task.title)) wkTaskTitles.push(cur.task.title);
             cur.remaining = Number((cur.remaining - blkHrs).toFixed(2));
             lastFinDate = d.date;
@@ -1448,7 +1449,7 @@ function syncFinlandWritingSchedule(activeIdx) {
           if (b.cat === 'Writing' && b.status === 'Planned' && b.finlandTaskId) {
             const t = tasks.find(x => x.id === b.finlandTaskId);
             if (t) {
-              t._scheduledSlots.push({ wk: wk.wk, wkIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, hours: Number(b.hours || 2) });
+              t._scheduledSlots.push({ wk: wk.wk, wkIdx: wIdx, dayIdx: d.dayIdx, date: d.date, blockId: b.id, hours: Number(b.hours || 2) });
               lastFinDate = d.date;
             }
           }
@@ -2258,7 +2259,7 @@ function attachCloudListener(user) {
     if ($('auth-error-box')) $('auth-error-box').classList.add('hidden');
 
     applyTheme(state.theme);
-    recalculateBottomUp(null, true);
+    try { recalculateBottomUp(null, true); } catch (e) { console.error('Recalculate error:', e); }
     updateSyncUI();
     preserveScroll(renderTab);
     renderSessionBar();
