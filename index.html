@@ -1259,7 +1259,54 @@ function copyClip(text, msg) {
 function preserveScroll(fn) {
   const wx = window.scrollX, wy = window.scrollY, map = {};
   document.querySelectorAll('[data-scroll]').forEach(el => { map[el.dataset.scroll] = [el.scrollTop, el.scrollLeft]; });
+  let focusInfo = null;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+    const t = (ae.type || '').toLowerCase();
+    if (!['checkbox', 'radio', 'button', 'submit', 'file'].includes(t)) {
+      const attrs = {};
+      ['data-action', 'data-id', 'data-idx', 'data-wk', 'data-d', 'data-bid', 'data-list', 'data-field', 'data-i'].forEach(k => {
+        if (ae.hasAttribute(k)) attrs[k] = ae.getAttribute(k);
+      });
+      let selStart = null, selEnd = null, selDir = 'none';
+      try {
+        selStart = ae.selectionStart;
+        selEnd = ae.selectionEnd;
+        selDir = ae.selectionDirection || 'none';
+      } catch (e) {}
+      focusInfo = {
+        el: ae,
+        tag: ae.tagName,
+        id: ae.id || '',
+        name: ae.getAttribute('name') || '',
+        formId: ae.form && ae.form.id ? ae.form.id : '',
+        attrs,
+        selStart, selEnd, selDir
+      };
+    }
+  }
   fn();
+  if (focusInfo) {
+    let target = focusInfo.el && focusInfo.el.isConnected ? focusInfo.el : null;
+    if (!target && focusInfo.id) target = document.getElementById(focusInfo.id);
+    if (!target) {
+      const escAttr = v => String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      let sel = focusInfo.tag.toLowerCase();
+      const attrKeys = Object.keys(focusInfo.attrs);
+      if (attrKeys.length) {
+        attrKeys.forEach(k => { sel += `[${k}="${escAttr(focusInfo.attrs[k])}"]`; });
+        try { target = document.querySelector(sel); } catch (e) {}
+      } else if (focusInfo.formId && focusInfo.name) {
+        try { target = document.querySelector(`#${escAttr(focusInfo.formId)} ${sel}[name="${escAttr(focusInfo.name)}"]`); } catch (e) {}
+      }
+    }
+    if (target) {
+      try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
+      if (focusInfo.selStart != null && typeof target.setSelectionRange === 'function') {
+        try { target.setSelectionRange(focusInfo.selStart, focusInfo.selEnd, focusInfo.selDir); } catch (e) {}
+      }
+    }
+  }
   const apply = () => {
     window.scrollTo(wx, wy);
     document.querySelectorAll('[data-scroll]').forEach(el => { const v = map[el.dataset.scroll]; if (v) { el.scrollTop = v[0]; el.scrollLeft = v[1]; } });
@@ -2225,20 +2272,25 @@ function attachCloudListener(user) {
 
   cloud.unsub = onSnapshot(cloud.docRef, { includeMetadataChanges: true }, snap => {
     const fromCache = snap.metadata.fromCache;
+    const hasPending = Boolean(snap.metadata.hasPendingWrites);
+    const wasHydrated = cloud.hydrated;
+    let shouldRender = !wasHydrated;
+
     if (snap.exists()) {
       const data = snap.data();
       cloud.hasRemoteDoc = true;
-      const isEcho = data && data.clientId === CLIENT_ID && cloud.hydrated;
+      const isEcho = Boolean(data && data.clientId === CLIENT_ID && wasHydrated);
       if (data && data.payload && !isEcho) {
         const remoteTs = Date.parse(data.updatedAt || 0);
         const localTs = Date.parse(state._lastModified || 0);
-        if (!cloud.hydrated || remoteTs >= localTs || state._isBlankShell) {
+        if (!wasHydrated || remoteTs > localTs || state._isBlankShell) {
           try {
             state = normalizeState(JSON.parse(data.payload));
             applyTheme(state.theme);
             recalculateBottomUp(null, true);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            if (cloud.hydrated) toast('Synced live update from other device');
+            shouldRender = true;
+            if (wasHydrated) toast('Synced live update from other device');
           } catch (e) { console.error('Parse remote payload error:', e); }
         }
       }
@@ -2251,20 +2303,24 @@ function attachCloudListener(user) {
 
     cloud.hydrated = true;
     cloud.time = new Date().toTimeString().slice(0, 8);
-    cloud.status = fromCache && !navigator.onLine ? 'offline' : 'synced';
+    cloud.status = !navigator.onLine ? 'offline' : hasPending ? 'saving' : 'synced';
 
-    if ($('auth-gate')) $('auth-gate').classList.add('hidden');
-    if ($('app-shell')) $('app-shell').classList.remove('hidden');
-    if ($('auth-uid-lock')) $('auth-uid-lock').classList.add('hidden');
-    if ($('auth-error-box')) $('auth-error-box').classList.add('hidden');
+    if (!wasHydrated) {
+      if ($('auth-gate')) $('auth-gate').classList.add('hidden');
+      if ($('app-shell')) $('app-shell').classList.remove('hidden');
+      if ($('auth-uid-lock')) $('auth-uid-lock').classList.add('hidden');
+      if ($('auth-error-box')) $('auth-error-box').classList.add('hidden');
+    }
 
-    applyTheme(state.theme);
-    try { recalculateBottomUp(null, true); } catch (e) { console.error('Recalculate error:', e); }
     updateSyncUI();
-    preserveScroll(renderTab);
-    renderSessionBar();
-    if (state.activeSession && state.activeSession.run) runSessTick();
-    else clearInterval(sessInt);
+    if (shouldRender) {
+      applyTheme(state.theme);
+      try { recalculateBottomUp(null, true); } catch (e) { console.error('Recalculate error:', e); }
+      preserveScroll(renderTab);
+      renderSessionBar();
+      if (state.activeSession && state.activeSession.run) runSessTick();
+      else clearInterval(sessInt);
+    }
   }, err => {
     console.error('Firestore listener error:', err);
     if (err && err.code === 'permission-denied') {
