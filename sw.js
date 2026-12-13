@@ -1,7 +1,7 @@
 const CACHE_NAME = 'command-center-v11-shell';
 const SHELL_ASSETS = [
   './',
-  './master_work_study_command_center_nov_2026_jul_2027.html',
+  './index.html',
   './firebase-config.js',
   './manifest.json',
   './icon-192.png',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(c => c.put(req, copy));
         }
         return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match('./master_work_study_command_center_nov_2026_jul_2027.html')))
+      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
     );
     return;
   }
