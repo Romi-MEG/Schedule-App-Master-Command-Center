@@ -1,4 +1,4 @@
-const CACHE_NAME = 'command-center-v11c-shell';
+const CACHE_NAME = 'command-center-v12-shell';
 const SHELL_ASSETS = [
   './',
   './index.html',
